@@ -9,10 +9,11 @@ Recent work:
 - Debugging WASM runtime errors and multiple (Go + Rust) runtime interaction for [`mixFetch`](https://nym.com/docs/developers/typescript/playground/mixfetch) + modifying its concurrency restrictions
 - Rust SDK [`stream`](https://nym.com/docs/developers/rust/stream) module + underlying `IpMixStream` SDK module
 - [`smolmix`](https://nym.com/docs/developers/smolmix) Rust crate
-- [crates.io](https://crates.io/search?q=nym) preparation and publication flows for majority of the Nym monorepo crates 
+- [crates.io](https://crates.io/search?q=nym) preparation and publication flows for majority of the Nym monorepo crates
+- [`mix-*`](https://nym.com/docs/developers/playground) family of Typescript SDK libraries (drop-in-ish `fetch` and `websocket` MIxnet abstractions for WebView-based apps + private DNS resolution)  
 
 Main focuses: 
-- System programming with Rust (especially focussed on networking abstractions)
+- System programming with Rust (especially focussed on tunneling/networking abstractions)
 - Using WASM for privacy-preserving code within the confines of browsers (e.g. userspace TCP/IP, certs, and security restrictions)
 - Documentation 
 
