@@ -1,7 +1,7 @@
 I am one half of DevRel (developer focussed aspects - node operation is maintained by the other half of the team) and do integrations for the mixnet project Nym.
 
 A lot of my work now is on what DevRel looks like in the age of LLMs: docs and SDKs built so that an agent, and not only a person, can carry an integration through with as little friction as possible.
-  
+
 Current work centres around:
 - Maintaining the [Nym docs](https://nym.com/docs)
 - Working on the [Nym SDKs](https://nym.com/docs/developers)
