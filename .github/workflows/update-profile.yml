@@ -1,0 +1,49 @@
+name: Update profile
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-profile
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      # push: commit to the default branch. pr: open a pull request for review.
+      MODE: push
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/update_profile.py --self-check
+      - run: python scripts/update_profile.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Commit or open a pull request
+        run: |
+          if git diff --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          message="Update the agent-written profile sections"
+          if [ "$MODE" = "pr" ]; then
+            branch="profile-update-$(date +%F)"
+            git switch -c "$branch"
+            git commit -am "$message"
+            git push -u origin "$branch"
+            gh pr create --fill
+          else
+            git commit -am "$message"
+            git push
+          fi
