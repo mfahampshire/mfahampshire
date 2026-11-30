@@ -1,17 +1,10 @@
-I build developer tools and documentation for the [Nym](https://nym.com) mixnet, which hides who communicates with whom: each packet goes through several nodes, with cover traffic and timing delays. I am the network and developer half of DevRel at Nym (the other half looks after node operators), and I do integrations for the mixnet.
+I work on the formal structure under technical documentation: typed records, the relations between them, and checks against the code. The purpose is documentation that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can use, not only people. Before this, most of my career was the explanation of complex systems to people.
 
-I maintain the [Nym SDKs](https://nym.com/docs/developers) and the [Nym docs](https://nym.com/docs). The SDKs give a Rust application TCP and UDP sockets over the mixnet, and give a browser application replacements for `fetch` and `WebSocket`. I built the Stream module of the Rust SDK ([nym#6318](https://github.com/nymtech/nym/pull/6318), [nym#6320](https://github.com/nymtech/nym/pull/6320)), the native `smolmix` crate ([nym#6321](https://github.com/nymtech/nym/pull/6321)) and the browser stack ([nym#6784](https://github.com/nymtech/nym/pull/6784), [nym#6839](https://github.com/nymtech/nym/pull/6839)). A browser has no raw sockets, so that stack runs in a Web Worker as one Rust WASM module: smoltcp for TCP and UDP, rustls for TLS, and DNS-over-HTTPS.
+I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom: each packet goes through several nodes, with cover traffic and timing delays. I am the network and developer half of DevRel (the other half looks after node operators). I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
 
-| Language | Packages |
-|---|---|
-| Rust (crates.io) | [`nym-sdk`](https://crates.io/crates/nym-sdk), [`nym-smolmix`](https://crates.io/crates/nym-smolmix), [`nym-smol-core`](https://crates.io/crates/nym-smol-core), [`nym-smoldvpn`](https://crates.io/crates/nym-smoldvpn), [`nym-swizzle`](https://crates.io/crates/nym-swizzle), [`nym-swizzle-zcash`](https://crates.io/crates/nym-swizzle-zcash), [`nym-bridges`](https://crates.io/crates/nym-bridges) |
-| TypeScript (npm) | [`@nymproject/sdk`](https://www.npmjs.com/package/@nymproject/sdk), [`@nymproject/mix-fetch`](https://www.npmjs.com/package/@nymproject/mix-fetch), [`@nymproject/mix-tunnel`](https://www.npmjs.com/package/@nymproject/mix-tunnel), [`@nymproject/mix-dns`](https://www.npmjs.com/package/@nymproject/mix-dns), [`@nymproject/mix-websocket`](https://www.npmjs.com/package/@nymproject/mix-websocket) |
+## Documentation as a checked system
 
-## Documentation for people and agents
-
-Most of my current work is on one question: what should documentation and DevRel look like when the reader can be an agent as well as a person? LLMs and the tools for traceability and verification also change how docs are made: automation can assess the docs and repair them, so that they follow each change in the code under them.
-
-The aim is documentation built from one verified and traceable core of information. An integrator, an operator and a coding agent each get a different face of that core, made for their task from the same facts. The links in each face come from typed relations between the records, so they are deterministic and checked.
+The target is documentation generated from several kinds of typed record: prose snippets, code items, the threat model, and records of motivations and constraints. A knowledge graph of typed relations between the records asserts that they agree with each other and with the code. An integrator, an operator and a coding agent each get a different face of the documentation, made for their task from the same records. The links in each face come from the graph, so they are deterministic and checked. Automation compares the docs with the code and repairs them when they differ.
 
 What works today:
 
@@ -22,11 +15,20 @@ What works today:
 
 What comes next (WIP 🚧):
 
-- **Codex** is the core as a knowledge graph: an archive of the records from the public Nym repositories, with typed edges between the requirements, the threat model and the code. In a draft pull request, [Tracey](https://github.com/bearcove/tracey) traces each requirement of the mixnet core to its code and its test.
+- **Codex** holds the records and the graph: it is an archive of the records from the public Nym repositories, with typed edges between the requirements, the threat model and the code. In a draft pull request, [Tracey](https://github.com/bearcove/tracey) traces each requirement of the mixnet core to its code and its test.
 - **A coherence agent** is planned. It will check whether a proposed change agrees with the records or contradicts them.
 - **Other agents** can use the same records without the MCP server. We are evaluating bots for internal and external use.
 
-The section below uses the same method on a small scale: an agent writes it each week, and a script rejects any pull request link that is not one of my merged public pull requests.
+## SDKs
+
+The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and UDP sockets over the mixnet, and give a browser application replacements for `fetch` and `WebSocket`. I built the Stream module of the Rust SDK ([nym#6318](https://github.com/nymtech/nym/pull/6318), [nym#6320](https://github.com/nymtech/nym/pull/6320)), the native `smolmix` crate ([nym#6321](https://github.com/nymtech/nym/pull/6321)) and the browser stack ([nym#6784](https://github.com/nymtech/nym/pull/6784), [nym#6839](https://github.com/nymtech/nym/pull/6839)). A browser has no raw sockets, so that stack runs in a Web Worker as one Rust WASM module: smoltcp for TCP and UDP, rustls for TLS, and DNS-over-HTTPS.
+
+| Language | Packages |
+|---|---|
+| Rust (crates.io) | [`nym-sdk`](https://crates.io/crates/nym-sdk), [`nym-smolmix`](https://crates.io/crates/nym-smolmix), [`nym-smol-core`](https://crates.io/crates/nym-smol-core), [`nym-smoldvpn`](https://crates.io/crates/nym-smoldvpn), [`nym-swizzle`](https://crates.io/crates/nym-swizzle), [`nym-swizzle-zcash`](https://crates.io/crates/nym-swizzle-zcash), [`nym-bridges`](https://crates.io/crates/nym-bridges) |
+| TypeScript (npm) | [`@nymproject/sdk`](https://www.npmjs.com/package/@nymproject/sdk), [`@nymproject/mix-fetch`](https://www.npmjs.com/package/@nymproject/mix-fetch), [`@nymproject/mix-tunnel`](https://www.npmjs.com/package/@nymproject/mix-tunnel), [`@nymproject/mix-dns`](https://www.npmjs.com/package/@nymproject/mix-dns), [`@nymproject/mix-websocket`](https://www.npmjs.com/package/@nymproject/mix-websocket) |
+
+The Now section uses the method above on a small scale: an agent writes it each week, and a script rejects any pull request link that is not one of my merged public pull requests.
 
 ## Now
 
