@@ -31,7 +31,7 @@ The section below uses the same method on a small scale: an agent writes it each
 ## Now
 
 <!-- agent:start -->
-_An agent (deepseek-flash) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-11-29. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
+_An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-11-29. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 
 ### Latest: Shared retrieval index for the docs MCP server (2026-11-29)
 

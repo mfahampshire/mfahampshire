@@ -4,7 +4,6 @@ The model returns JSON only. This script does every file write, and only between
 """
 
 import json
-import os
 import re
 import subprocess
 import sys
@@ -13,14 +12,15 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+import anthropic
+
 AUTHOR = "mfahampshire"
 OWNER = "nymtech"
 # Rolling window: the model input, "Current work by area" and the PR table cover the last WINDOW_DAYS days.
 # HISTORY.md is not windowed. The script only adds entries to it.
 WINDOW_DAYS = 180
 SINCE = (date.today() - timedelta(days=WINDOW_DAYS)).isoformat()
-MODEL = "deepseek-flash"
-API_URL = "https://api.deepseek.com/chat/completions"
+MODEL = "claude-opus-5-5"
 OPENSPEC_REPO = "nym"
 OPENSPEC_BRANCH = "develop"
 STALE_DAYS = 90
@@ -73,10 +73,17 @@ Output:
 - areas_markdown: the current work, grouped by area, from the merged pull requests of the last {WINDOW_DAYS} days only. Use "#### <area>" headings and a bullet list under each. Three to five areas. Newest work first in each list. Cover all merged pull requests, but you can group small ones.
 - upcoming_markdown: a bullet list, three to six bullets, no headings. Group an open pull request with the OpenSpec change it implements."""
 
-OUTPUT_FIELDS = ("entry_title", "entry_body", "areas_markdown", "upcoming_markdown")
-# The API has a JSON mode but no schema mode, so the prompt states the shape and parse_output checks it.
-JSON_SHAPE = ("\n\nReturn one JSON object with exactly these keys, each a string: "
-              + json.dumps(dict.fromkeys(OUTPUT_FIELDS, "...")))
+OUTPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "entry_title": {"type": "string"},
+        "entry_body": {"type": "string"},
+        "areas_markdown": {"type": "string"},
+        "upcoming_markdown": {"type": "string"},
+    },
+    "required": ["entry_title", "entry_body", "areas_markdown", "upcoming_markdown"],
+    "additionalProperties": False,
+}
 
 
 def gh(*args: str) -> str:
@@ -241,34 +248,20 @@ def build_messages(overview: str, recent_history: str, new_prs: list[dict], all_
     return [{"role": "user", "content": json.dumps(payload, indent=1)}], payload
 
 
-def call_model(api_key: str, messages: list) -> str:
-    body = {
-        "model": MODEL,
-        "max_tokens": 16000,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT + JSON_SHAPE}] + messages,
-        "response_format": {"type": "json_object"},
-    }
-    request = urllib.request.Request(API_URL, data=json.dumps(body).encode(),
-                                     headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=600) as response:
-            choice = json.load(response)["choices"][0]
-    except urllib.error.HTTPError as error:
-        sys.exit(f"model API returned {error.code}: {error.read().decode(errors='replace')[:500]}")
-    if choice["finish_reason"] != "stop":
-        sys.exit(f"model stopped with {choice['finish_reason']}")
-    return choice["message"]["content"] or ""
-
-
-def parse_output(text: str) -> tuple[dict, list[str]]:
-    # In JSON mode the API replaces output it cannot read as JSON with spaces, so blank content is a normal failure.
-    try:
-        output = json.loads(text)
-    except json.JSONDecodeError:
-        return {}, ["the reply was not a JSON object"]
-    if not isinstance(output, dict) or set(output) != set(OUTPUT_FIELDS) or not all(isinstance(v, str) for v in output.values()):
-        return {}, [f"the JSON object must have exactly the string keys {', '.join(OUTPUT_FIELDS)}"]
-    return output, []
+def call_model(client: anthropic.Anthropic, messages: list) -> tuple[dict, list]:
+    response = client.beta.messages.create(
+        model=MODEL,
+        max_tokens=16000,
+        system=SYSTEM_PROMPT,
+        messages=messages,
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    )
+    if response.stop_reason != "end_turn":
+        sys.exit(f"model stopped with {response.stop_reason}: {response.stop_details}")
+    text = next(block.text for block in response.content if block.type == "text")
+    return json.loads(text), response.content
 
 
 def render_pr_table(prs: list[dict]) -> tuple[str, int]:
@@ -329,7 +322,7 @@ def main() -> None:
         print(json.dumps(payload, indent=1))
         return
 
-    api_key = os.environ.get("DEEPSEEK_API_KEY") or sys.exit("DEEPSEEK_API_KEY is not set")
+    client = anthropic.Anthropic()
     repos = {pr["repo"] for pr in prs}
     merged_links = {pr["url"] for pr in prs} | {f"https://github.com/{OWNER}/{repo}" for repo in repos}
     upcoming_links = {pr["url"] for pr in open_prs} | {change["url"] for change in changes}
@@ -337,9 +330,8 @@ def main() -> None:
     new_links = {pr["url"] for pr in new_prs}
     # ponytail: one retry with the validator errors, then fail the run so the workflow email reports it.
     for attempt in range(2):
-        content = call_model(api_key, messages)
-        output, errors = parse_output(content)
-        errors = errors or validate(output, merged_links, upcoming_links, new_links, live_prefixes)
+        output, content = call_model(client, messages)
+        errors = validate(output, merged_links, upcoming_links, new_links, live_prefixes)
         if not errors:
             break
         print(f"attempt {attempt + 1} failed validation:\n" + "\n".join(errors), file=sys.stderr)
@@ -389,8 +381,6 @@ def self_check() -> None:
     assert read_cursor(updated) == "2026-02-01T00:00:00Z"
     assert updated.index("## 2026-02-02: Stream keepalive") < updated.index("## 2026-01-01: Old")
     assert latest_entries(updated, 1).startswith("## 2026-02-02")
-    assert parse_output("   ")[1] and parse_output('{"entry_title": "a"}')[1] and parse_output("[]")[1]
-    assert parse_output(json.dumps(dict.fromkeys(OUTPUT_FIELDS, "x"))) == (dict.fromkeys(OUTPUT_FIELDS, "x"), [])
     print("self-check passed")
 
 
