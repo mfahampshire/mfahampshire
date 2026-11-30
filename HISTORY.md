@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-11-26T14:46:10Z -->
+<!-- cursor: 2026-11-30T14:30:14Z -->
 <!-- entries:start -->
+
+## 2026-11-30: Per-modality tracks in retrieval-indexer v0.6.1
+
+Version 0.6.1 of the retrieval indexer was released ([retrieval-indexer#12](https://github.com/nymtech/retrieval-indexer/pull/12)). The `tracks` value of a `store` block can now give one value for each modality. A producer's docs shard and code shard can then follow different commits, for example the docs on a branch and the code at the newest release. The single form still applies to every shard. The freshness check reads the modality of each shard and fails a shard whose modality has no value.
+
+In the same release, `retrieval-mcp-check` loads each probe file on its own. Before, one file that did not load stopped the checks of every producer. Now that file counts as a failed check, and the other files run. The README, `docs/how-it-works.md` and `docs/api.md` describe both changes, and all 247 tests pass.
+
 
 ## 2026-11-29: Shared retrieval index for the docs MCP server
 
