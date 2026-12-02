@@ -1,4 +1,4 @@
-I work on the formal structure under technical documentation: typed records, the relations between them, and checks against the code. The purpose is documentation that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can use, not only people. Before this, most of my career was the explanation of complex systems to people.
+I work on the formal structure under technical documentation: typed records, the relations between them, and checks against the code. The purpose is documentation that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can use, not only people. Before this, most of my career was the explanation of complex systems to people, and the construction of software abstractions that help them use those systems.
 
 I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom: each packet goes through several nodes, with cover traffic and timing delays. I am the network and developer half of DevRel (the other half looks after node operators). I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
 
@@ -19,6 +19,15 @@ What comes next (WIP 🚧):
 - **A coherence agent** is planned. It will check whether a proposed change agrees with the records or contradicts them.
 - **Other agents** can use the same records without the MCP server. We are evaluating bots for internal and external use.
 
+## Working positions
+
+- An agent system is limited by the domain model under it. The model comes first: the expertise, the ontology and the constraints. The behaviour of the agents follows from its structure.
+- Knowledge must be recorded by kind. Intent, implementation and motivation are different records with different checks. A system prompt mixes them, and no quantity of mixed text gives an agent a coherent model.
+- Coherence can be measured, not only reviewed. Each snippet has a position in an embedding space, and a set of snippets that should agree but do not sit together shows a logical problem. This is an open question: how far a similarity measure goes before the problem needs a formal specification.
+- A coherence check adds no knowledge. It returns the contradictions in what is already recorded.
+- The speed of change in a codebase is now higher than a person can document by hand, so the documentation system must record constraints and the design space at a finer grain.
+- An agent that takes part in a discussion must say that it is an agent.
+
 ## SDKs
 
 The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and UDP sockets over the mixnet, and give a browser application replacements for `fetch` and `WebSocket`. I built the Stream module of the Rust SDK ([nym#6318](https://github.com/nymtech/nym/pull/6318), [nym#6320](https://github.com/nymtech/nym/pull/6320)), the native `smolmix` crate ([nym#6321](https://github.com/nymtech/nym/pull/6321)) and the browser stack ([nym#6784](https://github.com/nymtech/nym/pull/6784), [nym#6839](https://github.com/nymtech/nym/pull/6839)). A browser has no raw sockets, so that stack runs in a Web Worker as one Rust WASM module: smoltcp for TCP and UDP, rustls for TLS, and DNS-over-HTTPS.
@@ -28,9 +37,9 @@ The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and 
 | Rust (crates.io) | [`nym-sdk`](https://crates.io/crates/nym-sdk), [`nym-smolmix`](https://crates.io/crates/nym-smolmix), [`nym-smol-core`](https://crates.io/crates/nym-smol-core), [`nym-smoldvpn`](https://crates.io/crates/nym-smoldvpn), [`nym-swizzle`](https://crates.io/crates/nym-swizzle), [`nym-swizzle-zcash`](https://crates.io/crates/nym-swizzle-zcash), [`nym-bridges`](https://crates.io/crates/nym-bridges) |
 | TypeScript (npm) | [`@nymproject/sdk`](https://www.npmjs.com/package/@nymproject/sdk), [`@nymproject/mix-fetch`](https://www.npmjs.com/package/@nymproject/mix-fetch), [`@nymproject/mix-tunnel`](https://www.npmjs.com/package/@nymproject/mix-tunnel), [`@nymproject/mix-dns`](https://www.npmjs.com/package/@nymproject/mix-dns), [`@nymproject/mix-websocket`](https://www.npmjs.com/package/@nymproject/mix-websocket) |
 
-The Now section uses the method above on a small scale: an agent writes it each week, and a script rejects any pull request link that is not one of my merged public pull requests.
-
 ## Now
+
+An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests. This is the approach of "Documentation as a checked system", on a small scale.
 
 <!-- agent:start -->
 _An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-11-30. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
