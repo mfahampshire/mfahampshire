@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-11-30T14:30:14Z -->
+<!-- cursor: 2026-12-04T12:36:31Z -->
 <!-- entries:start -->
+
+## 2026-12-06: Nym code shard follows the newest release
+
+The docs MCP store now indexes the nym code at the newest published `nym-binaries-v*` release, with links at its tag, and the docs shard stays on develop ([nym#7476](https://github.com/nymtech/nym/pull/7476)). The `cd-retrieval-store.yml` workflow has a `docs` job and a `code` job, and a dispatch can select the shard. The same pull request pins retrieval-indexer v0.6.1. At `nym-binaries-v2026.23-jakarta` the code shard drops from 7853 to 7053 chunks, because file headers with only imports are no longer chunks. A new page explains [how the MCP server finds an answer](https://nym.com/docs/use-with-ai/finding-an-answer). The NymVPN client also pins v0.6.1 and adds a `store` block to its probe file, so `mcp-checks` reports stale shards and code roots with no chunks ([nym-vpn-client#7272](https://github.com/nymtech/nym-vpn-client/pull/7272)).
+
+A root `AGENTS.md` in the nym repository tells coding agents to check claims with the docs MCP tools and cite the deep link ([nym#7485](https://github.com/nymtech/nym/pull/7485)). `CLAUDE.md` and `GEMINI.md` import it. `nym-sdk` has two new features, `tls-ring` (default) and `tls-aws-lc-rs`, that select the rustls crypto provider ([nym#7465](https://github.com/nymtech/nym/pull/7465)). A build without `credentials` can now leave ring out of its dependency graph. The `push.mts` script now writes the snippet records and the OpenSpec specifications into an archive checkout, and writes no pages ([nym#7478](https://github.com/nymtech/nym/pull/7478)). The push fails when a specification has no requirement.
+
 
 ## 2026-11-30: Per-modality tracks in retrieval-indexer v0.6.1
 

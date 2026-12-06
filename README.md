@@ -43,81 +43,84 @@ The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and 
 An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests. This is the approach of "A knowledge base with checks", on a small scale.
 
 <!-- agent:start -->
-_An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-11-30. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
+_An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-12-06. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 
-### Latest: Per-modality tracks in retrieval-indexer v0.6.1 (2026-11-30)
+### Latest: Nym code shard follows the newest release (2026-12-06)
 
-Version 0.6.1 of the retrieval indexer was released ([retrieval-indexer#12](https://github.com/nymtech/retrieval-indexer/pull/12)). The `tracks` value of a `store` block can now give one value for each modality. A producer's docs shard and code shard can then follow different commits, for example the docs on a branch and the code at the newest release. The single form still applies to every shard. The freshness check reads the modality of each shard and fails a shard whose modality has no value.
+The docs MCP store now indexes the nym code at the newest published `nym-binaries-v*` release, with links at its tag, and the docs shard stays on develop ([nym#7476](https://github.com/nymtech/nym/pull/7476)). The `cd-retrieval-store.yml` workflow has a `docs` job and a `code` job, and a dispatch can select the shard. The same pull request pins retrieval-indexer v0.6.1. At `nym-binaries-v2026.23-jakarta` the code shard drops from 7853 to 7053 chunks, because file headers with only imports are no longer chunks. A new page explains [how the MCP server finds an answer](https://nym.com/docs/use-with-ai/finding-an-answer). The NymVPN client also pins v0.6.1 and adds a `store` block to its probe file, so `mcp-checks` reports stale shards and code roots with no chunks ([nym-vpn-client#7272](https://github.com/nymtech/nym-vpn-client/pull/7272)).
 
-In the same release, `retrieval-mcp-check` loads each probe file on its own. Before, one file that did not load stopped the checks of every producer. Now that file counts as a failed check, and the other files run. The README, `docs/how-it-works.md` and `docs/api.md` describe both changes, and all 247 tests pass.
+A root `AGENTS.md` in the nym repository tells coding agents to check claims with the docs MCP tools and cite the deep link ([nym#7485](https://github.com/nymtech/nym/pull/7485)). `CLAUDE.md` and `GEMINI.md` import it. `nym-sdk` has two new features, `tls-ring` (default) and `tls-aws-lc-rs`, that select the rustls crypto provider ([nym#7465](https://github.com/nymtech/nym/pull/7465)). A build without `credentials` can now leave ring out of its dependency graph. The `push.mts` script now writes the snippet records and the OpenSpec specifications into an archive checkout, and writes no pages ([nym#7478](https://github.com/nymtech/nym/pull/7478)). The push fails when a specification has no requirement.
 
 ### Current work by area
 
-#### Retrieval index and docs MCP server
+#### Docs MCP server and retrieval index
 
-- Released retrieval-indexer v0.6.1 with `tracks` for each modality and probe files that load on their own ([retrieval-indexer#12](https://github.com/nymtech/retrieval-indexer/pull/12)).
-- Released v0.6.0: the code chunker drops a file header that holds only imports, and the release adds store checks and package docs ([retrieval-indexer#11](https://github.com/nymtech/retrieval-indexer/pull/11)).
-- The `/api/mcp` route reads from the retrieval store alone, and the tool descriptions include NymVPN. The docs build no longer generates the index files, so the function loses about 120 MB ([nym#7457](https://github.com/nymtech/nym/pull/7457)).
-- The NymVPN client writes its code and docs shards to the store for each published release, and runs its probe file after each write ([nym-vpn-client#7160](https://github.com/nymtech/nym-vpn-client/pull/7160), [nym-vpn-client#7222](https://github.com/nymtech/nym-vpn-client/pull/7222)). The `mcp-checks` workflow runs that probe file beside the nym probe files ([retrieval-indexer#10](https://github.com/nymtech/retrieval-indexer/pull/10)).
-- The MCP checks are probe files in `documentation/mcp-probes/`, run by `retrieval-mcp-check` ([nym#7456](https://github.com/nymtech/nym/pull/7456), [retrieval-indexer#5](https://github.com/nymtech/retrieval-indexer/pull/5)). A daily workflow runs them against nym.com, updates a tracking issue and sends a Zulip message ([retrieval-indexer#6](https://github.com/nymtech/retrieval-indexer/pull/6), [retrieval-indexer#9](https://github.com/nymtech/retrieval-indexer/pull/9)).
-- The store connection uses `storeConnection`, which checks TLS against a private CA ([nym#7455](https://github.com/nymtech/nym/pull/7455), [retrieval-indexer#2](https://github.com/nymtech/retrieval-indexer/pull/2), [retrieval-indexer#4](https://github.com/nymtech/retrieval-indexer/pull/4)). The schema moved to node-pg-migrate migrations, and the README gives the steps to set up a store ([retrieval-indexer#1](https://github.com/nymtech/retrieval-indexer/pull/1), [retrieval-indexer#3](https://github.com/nymtech/retrieval-indexer/pull/3)).
-- The docs retrieval code moved into the shared `@nymproject/retrieval-indexer` package ([nym#7405](https://github.com/nymtech/nym/pull/7405)).
-- Added the [docs MCP server](https://nym.com/docs/use-with-ai/mcp) and a revised threat model ([nym#7027](https://github.com/nymtech/nym/pull/7027)).
+- Root `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` files point coding agents at the docs MCP server ([nym#7485](https://github.com/nymtech/nym/pull/7485)).
+- The nym code shard follows the newest `nym-binaries-v*` release, and the docs shard follows develop ([nym#7476](https://github.com/nymtech/nym/pull/7476)). The NymVPN client checks its shards for staleness ([nym-vpn-client#7272](https://github.com/nymtech/nym-vpn-client/pull/7272)).
+- retrieval-indexer v0.6.0 and v0.6.1 were released. They drop import-only header chunks, add `tracks` for each modality, and load each probe file on its own ([retrieval-indexer#11](https://github.com/nymtech/retrieval-indexer/pull/11), [retrieval-indexer#12](https://github.com/nymtech/retrieval-indexer/pull/12)).
+- The `/api/mcp` route reads only from the retrieval store, and the function loses about 120 MB ([nym#7455](https://github.com/nymtech/nym/pull/7455), [nym#7457](https://github.com/nymtech/nym/pull/7457)).
+- The NymVPN client writes its code and docs shards on each release and checks them with a probe file ([nym-vpn-client#7160](https://github.com/nymtech/nym-vpn-client/pull/7160), [nym-vpn-client#7222](https://github.com/nymtech/nym-vpn-client/pull/7222), [retrieval-indexer#10](https://github.com/nymtech/retrieval-indexer/pull/10)).
+- `retrieval-mcp-check` runs the probe files in a daily `mcp-checks` workflow that reports failures to a tracking issue and a direct message ([nym#7456](https://github.com/nymtech/nym/pull/7456), [retrieval-indexer#5](https://github.com/nymtech/retrieval-indexer/pull/5), [retrieval-indexer#6](https://github.com/nymtech/retrieval-indexer/pull/6), [retrieval-indexer#9](https://github.com/nymtech/retrieval-indexer/pull/9)).
+- The retrieval code moved into the shared `@nymproject/retrieval-indexer` package, with schema migrations and `storeConnection` for TLS with a private CA ([nym#7405](https://github.com/nymtech/nym/pull/7405), [retrieval-indexer#1](https://github.com/nymtech/retrieval-indexer/pull/1), [retrieval-indexer#2](https://github.com/nymtech/retrieval-indexer/pull/2), [retrieval-indexer#3](https://github.com/nymtech/retrieval-indexer/pull/3), [retrieval-indexer#4](https://github.com/nymtech/retrieval-indexer/pull/4)).
+- The first docs MCP server and a threat model overhaul were merged ([nym#7027](https://github.com/nymtech/nym/pull/7027)).
 
-#### Docs site and pages
+#### Docs records and pages
 
-- The nym-client, nym-socks5-client and nym-cli pages replace pasted help output with command tables checked against the clap definitions ([nym#7447](https://github.com/nymtech/nym/pull/7447)).
-- Root links in the Markdown copies and the search index are absolute, so links in `search_docs` excerpts resolve ([nym#7444](https://github.com/nymtech/nym/pull/7444)).
-- Added the page on [how the docs are checked](https://nym.com/docs/about/how-these-docs-are-checked) and moved the MCP page to Use with AI ([nym#7429](https://github.com/nymtech/nym/pull/7429)).
-- Regenerated the TypeDoc reference into the Nextra 4 content folder ([nym#7434](https://github.com/nymtech/nym/pull/7434)).
-- Corrected the stream-rate and latency figures and edited the developer and network pages ([nym#7393](https://github.com/nymtech/nym/pull/7393)).
-- Added codex snippets ([nym#7352](https://github.com/nymtech/nym/pull/7352)).
-- The autodoc workflow runs on manual dispatch alone ([nym#7312](https://github.com/nymtech/nym/pull/7312)), and the site moved to Nextra 4 ([nym#7198](https://github.com/nymtech/nym/pull/7198)).
-- New pages cover the [anon-rpc worker](https://nym.com/docs/developers/anon-rpc) and the [Rust SDK feature flags](https://nym.com/docs/developers/rust/importing) ([nym#7222](https://github.com/nymtech/nym/pull/7222), [nym#7122](https://github.com/nymtech/nym/pull/7122)).
-- The threat model separates what an observer sees over a direct connection and over the mixnet ([nym#7192](https://github.com/nymtech/nym/pull/7192)).
-- Added a page on what a Nym client is, exit security pages and integration planning guides ([nym#7131](https://github.com/nymtech/nym/pull/7131), [nym#7089](https://github.com/nymtech/nym/pull/7089)).
-- Added pages for `nym-smoldvpn` and the Rust SOCKS5 module ([nym#7000](https://github.com/nymtech/nym/pull/7000), [nym#6928](https://github.com/nymtech/nym/pull/6928)).
-- Added ENS and Sepolia Railgun demo pages and the TS SDK docs ([nym#6872](https://github.com/nymtech/nym/pull/6872), [nym#6840](https://github.com/nymtech/nym/pull/6840)).
+- `push.mts` writes the snippet records and the OpenSpec specifications into an archive checkout, with no pages ([nym#7478](https://github.com/nymtech/nym/pull/7478)).
+- The nym-client, nym-socks5-client and nym-cli pages use command tables checked against the clap definitions ([nym#7447](https://github.com/nymtech/nym/pull/7447)).
+- Root links in the Markdown copies and the search index are absolute ([nym#7444](https://github.com/nymtech/nym/pull/7444)).
+- A new page explains [how the docs are checked](https://nym.com/docs/about/how-these-docs-are-checked), and the MCP page moved to Use with AI ([nym#7429](https://github.com/nymtech/nym/pull/7429)).
+- The TypeDoc reference was regenerated ([nym#7434](https://github.com/nymtech/nym/pull/7434)), and the stream-rate and latency figures were corrected ([nym#7393](https://github.com/nymtech/nym/pull/7393)).
+- Snippet records were added ([nym#7352](https://github.com/nymtech/nym/pull/7352)). The docs moved to Nextra 4 ([nym#7198](https://github.com/nymtech/nym/pull/7198)), and `ci-docs-autodoc` runs only on dispatch ([nym#7312](https://github.com/nymtech/nym/pull/7312)).
+- New and revised pages: the anon-rpc worker ([nym#7222](https://github.com/nymtech/nym/pull/7222)), threat model transport ([nym#7192](https://github.com/nymtech/nym/pull/7192)), what a Nym client is ([nym#7131](https://github.com/nymtech/nym/pull/7131)), integration planning ([nym#7089](https://github.com/nymtech/nym/pull/7089)), SOCKS5 and exit security ([nym#6928](https://github.com/nymtech/nym/pull/6928)), `nym-smoldvpn` ([nym#7000](https://github.com/nymtech/nym/pull/7000)), ENS and Railgun demos ([nym#6872](https://github.com/nymtech/nym/pull/6872)), Rust SDK feature flags ([nym#7122](https://github.com/nymtech/nym/pull/7122)) and the TS SDK ([nym#6840](https://github.com/nymtech/nym/pull/6840)).
 
-#### SDK code
+#### Rust SDK
 
-- mix-fetch resolves names over DNS-over-HTTPS, rotates resolvers on failure and can try more than one exit gateway ([nym#7151](https://github.com/nymtech/nym/pull/7151)).
-- `nym-sdk` subsystems sit behind Cargo features that are on by default ([nym#7123](https://github.com/nymtech/nym/pull/7123)).
-- Streams have establishment acknowledgements, peer activity tracking and a Ping and Pong keepalive that reports `PeerUnresponsive` ([nym#7098](https://github.com/nymtech/nym/pull/7098), [nym#7120](https://github.com/nymtech/nym/pull/7120)). The OpenSpec change for stream liveness was archived ([nym#7141](https://github.com/nymtech/nym/pull/7141)).
-- IPR tunnels support IP packet protocol v10 and negotiate the tunnel MTU, with a fallback to v9 ([nym#6962](https://github.com/nymtech/nym/pull/6962)).
-- The Rust SOCKS5 module discovers network requesters and can restrict them by country ([nym#6920](https://github.com/nymtech/nym/pull/6920)).
+- `tls-ring` and `tls-aws-lc-rs` features select the rustls crypto provider ([nym#7465](https://github.com/nymtech/nym/pull/7465)).
+- Feature flags gate storage, SOCKS5, IPR, streams, TCP proxy and client pools ([nym#7123](https://github.com/nymtech/nym/pull/7123)).
+- Streams send Ping/Pong keepalives and report `PeerUnresponsive` ([nym#7120](https://github.com/nymtech/nym/pull/7120)). Streams also get establishment acknowledgements and peer activity tracking ([nym#7098](https://github.com/nymtech/nym/pull/7098)), and the OpenSpec change was archived ([nym#7141](https://github.com/nymtech/nym/pull/7141)).
+- IPR tunnels support protocol v10 and negotiate the MTU ([nym#6962](https://github.com/nymtech/nym/pull/6962)).
+- The SOCKS5 module discovers requesters and can restrict them by country ([nym#6920](https://github.com/nymtech/nym/pull/6920)).
+- The smol crates take the `nym-` prefix ([nym#6996](https://github.com/nymtech/nym/pull/6996), [nym#6997](https://github.com/nymtech/nym/pull/6997)).
+
+#### TypeScript SDK
+
+- TS SDK 0.3.2 to 0.3.4 and mix-fetch 3.0.2 to 3.0.4 were published ([nym#7424](https://github.com/nymtech/nym/pull/7424), [nym#7445](https://github.com/nymtech/nym/pull/7445), [nym#7452](https://github.com/nymtech/nym/pull/7452)).
+- The publishing guide defines the `latest` and `next` npm tags ([nym#7218](https://github.com/nymtech/nym/pull/7218)).
+- mix-fetch resolves names over DNS-over-HTTPS, rotates resolvers and retries exit gateways ([nym#7151](https://github.com/nymtech/nym/pull/7151)). The DoH configuration was released ([nym#7216](https://github.com/nymtech/nym/pull/7216)).
+- TS SDK 0.2.1 was published ([nym#7079](https://github.com/nymtech/nym/pull/7079)), and the docs versions were synced ([nym#7081](https://github.com/nymtech/nym/pull/7081)).
+- Release builds run browser smoke tests in Chromium and Firefox ([nym#7077](https://github.com/nymtech/nym/pull/7077)). Tunnels report named lifecycle states ([nym#7075](https://github.com/nymtech/nym/pull/7075)).
 - Tunnel setup accepts a preferred gateway ([nym#6888](https://github.com/nymtech/nym/pull/6888)).
-- Added the new TS SDK packages and fixed an RTT storm in smolmix ([nym#6839](https://github.com/nymtech/nym/pull/6839), [nym#6846](https://github.com/nymtech/nym/pull/6846)).
 
-#### Releases and publishing CI
+#### Crate releases
 
-- Published TS SDK 0.3.2 to 0.3.4 and mix-fetch 3.0.2 to 3.0.4 ([nym#7424](https://github.com/nymtech/nym/pull/7424), [nym#7445](https://github.com/nymtech/nym/pull/7445), [nym#7452](https://github.com/nymtech/nym/pull/7452)).
-- The workspace uses `nym-bridges` 0.4.0 from crates.io ([nym#7448](https://github.com/nymtech/nym/pull/7448)).
-- Unblocked the 3.0.0 crate release and added a script that writes the release version into the workspace pins ([nym#7436](https://github.com/nymtech/nym/pull/7436), [nym#7443](https://github.com/nymtech/nym/pull/7443)).
-- The crate publish dry run runs a semver check on the SDK dependency closure ([nym#7354](https://github.com/nymtech/nym/pull/7354)).
-- Released the TS SDK with DoH options, and the publishing guide states the npm dist-tag for each kind of release ([nym#7216](https://github.com/nymtech/nym/pull/7216), [nym#7218](https://github.com/nymtech/nym/pull/7218)).
-- Released `nym-swizzle` 1.21.5 on crates.io and added `nym-swizzle-zcash` to the workspace ([nym#7094](https://github.com/nymtech/nym/pull/7094), [nym#7093](https://github.com/nymtech/nym/pull/7093)).
-- Published TS SDK 0.2.1 and synced the documented versions ([nym#7079](https://github.com/nymtech/nym/pull/7079), [nym#7081](https://github.com/nymtech/nym/pull/7081)). Release builds run browser smoke tests in Chromium and Firefox ([nym#7077](https://github.com/nymtech/nym/pull/7077)), and the publishing docs cover crates.io and npm ([nym#7075](https://github.com/nymtech/nym/pull/7075)).
-- The smol crates take the `nym-` prefix, and the OpenSpec change for the rename was archived ([nym#6996](https://github.com/nymtech/nym/pull/6996), [nym#6997](https://github.com/nymtech/nym/pull/6997)).
-- Prepared `nym-bridges` for crates.io and limited publishing to the library crate ([nym-bridges#38](https://github.com/nymtech/nym-bridges/pull/38), [nym-bridges#40](https://github.com/nymtech/nym-bridges/pull/40)).
-- CI bumps the SDK versions in the docs, and the npm publish workflow has dry-run and dist-tag options ([nym#6922](https://github.com/nymtech/nym/pull/6922), [nym#6858](https://github.com/nymtech/nym/pull/6858)).
+- The 3.0.0 crate release was unblocked and released, with follow-ups to the pin bump and workspace dependencies ([nym#7436](https://github.com/nymtech/nym/pull/7436), [nym#7443](https://github.com/nymtech/nym/pull/7443)).
+- The workspace uses `nym-bridges` 0.4.0 from crates.io ([nym#7448](https://github.com/nymtech/nym/pull/7448)). The `nym-bridges` library was prepared for crates.io ([nym-bridges#38](https://github.com/nymtech/nym-bridges/pull/38), [nym-bridges#40](https://github.com/nymtech/nym-bridges/pull/40)).
+- The publish dry run checks semver compatibility ([nym#7354](https://github.com/nymtech/nym/pull/7354)).
+- Swizzle 1.21.5 and `nym-swizzle-zcash` were published ([nym#7093](https://github.com/nymtech/nym/pull/7093), [nym#7094](https://github.com/nymtech/nym/pull/7094)).
+- CI bumps the SDK versions in the docs ([nym#6922](https://github.com/nymtech/nym/pull/6922)).
 
 ### Upcoming
 
 _Upcoming lists only work that has a public record: an open pull request in a public nymtech repository, or an open OpenSpec change on the default branch of one._
 
-- The nym code shard will follow the newest `nym-binaries-v*` release while the docs shard stays on develop. Both nym and the NymVPN client will pin retrieval-indexer v0.6.1 and add a `store` block to their probe files. A new page will explain how the MCP server finds an answer. Both pull requests are in review ([nym#7476](https://github.com/nymtech/nym/pull/7476), [nym-vpn-client#7272](https://github.com/nymtech/nym-vpn-client/pull/7272)). They implement [add-shared-retrieval-index](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-shared-retrieval-index) (22 of 36 tasks) and [add-code-index-coverage-gate](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-code-index-coverage-gate) (5 of 8 tasks).
-- `nym-sdk` will get `tls-ring` and `tls-aws-lc-rs` features to select the rustls crypto provider, so a build without `credentials` can leave ring out. The code is in review ([nym#7465](https://github.com/nymtech/nym/pull/7465)). The docs for the feature table are a draft ([nym#7466](https://github.com/nymtech/nym/pull/7466)).
-- codex will receive generated snippets from the monorepo in place of hand copies, and new specs will cover the Sphinx packet format, cover traffic and mix delays ([add-codex-snippets](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-codex-snippets), 73 of 142 tasks). The mixnet core specs are a draft ([nym#7395](https://github.com/nymtech/nym/pull/7395)).
-- The mixnet playground will get a speed test: a traffic-shape simulator, a throughput ramp and an RTT histogram. The pull request is in review ([nym#7464](https://github.com/nymtech/nym/pull/7464)).
-- The WASM tunnel will rotate to another exit when an IPR handshake fails, and the WASM resolver will use DoH in place of UDP port 53 ([add-ipr-connect-retry](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-ipr-connect-retry), 14 of 20 tasks; [switch-mixdns-to-doh](https://github.com/nymtech/nym/tree/develop/openspec/changes/switch-mixdns-to-doh), 20 of 28 tasks).
-- SOCKS5 listeners will bind their port before the client starts, and the example will make an HTTPS request through the proxy. The pull request is a draft ([nym#6929](https://github.com/nymtech/nym/pull/6929)).
+- `@nymproject/mix-fetch`, `mix-dns` and `mix-websocket` will run in Node.js 22 and later, through a Node entry point for mix-tunnel ([nym#7481](https://github.com/nymtech/nym/pull/7481), in review).
+- `mixFetch` will accept the same arguments as `fetch()`, and a new `mixGetUrl` will serve ethers v6. The docs add viem and ethers guides and a cancellation page ([nym#7491](https://github.com/nymtech/nym/pull/7491), [nym#7492](https://github.com/nymtech/nym/pull/7492), both in review).
+- The Rust SDK importing page will document the `tls-ring` and `tls-aws-lc-rs` features ([nym#7466](https://github.com/nymtech/nym/pull/7466), draft).
+- The mixnet playground will get a speed test with a traffic-shape simulator, a throughput ramp and an RTT histogram ([nym#7464](https://github.com/nymtech/nym/pull/7464), draft).
+- Specifications will define the Sphinx packet format, client cover traffic and mix node delay ([nym#7395](https://github.com/nymtech/nym/pull/7395), draft). This is part of [add-codex-snippets](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-codex-snippets), 73 of 147 tasks done.
+- The shared retrieval index will replace the bundled index for all producers ([add-shared-retrieval-index](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-shared-retrieval-index), 22 of 36 tasks done). A coverage gate will require a probe for each indexed root ([add-code-index-coverage-gate](https://github.com/nymtech/nym/tree/develop/openspec/changes/add-code-index-coverage-gate), 5 of 8 tasks done).
 
 <details>
-<summary>Merged pull requests in public nymtech repositories in the last 180 days, since 2026-06-03 (65)</summary>
+<summary>Merged pull requests in public nymtech repositories in the last 180 days, since 2026-06-09 (67)</summary>
 
 | Merged | PR | Title |
 |---|---|---|
+| 2026-12-04 | [nym#7485](https://github.com/nymtech/nym/pull/7485) | Add agent instruction files for the Nym docs MCP |
+| 2026-12-03 | [nym#7476](https://github.com/nymtech/nym/pull/7476) | Docs MCP: nym code indexed at releases, retrieval-indexer v0.6.1, how the MCP server finds an answer |
+| 2026-12-03 | [nym#7465](https://github.com/nymtech/nym/pull/7465) | nym-sdk: tls-ring and tls-aws-lc-rs features to select the rustls crypto provider |
+| 2026-12-03 | [nym#7478](https://github.com/nymtech/nym/pull/7478) | Codex push: records and OpenSpec specifications, no pages |
+| 2026-12-02 | [nym-vpn-client#7272](https://github.com/nymtech/nym-vpn-client/pull/7272) | Retrieval indexer: pin v0.6.1, store checks for the vpn shards |
 | 2026-11-30 | [retrieval-indexer#12](https://github.com/nymtech/retrieval-indexer/pull/12) | v0.6.1: tracks for each modality; one bad probe file no longer stops the others |
 | 2026-11-26 | [retrieval-indexer#11](https://github.com/nymtech/retrieval-indexer/pull/11) | v0.6.0: import-only headers dropped, store checks, package docs |
 | 2026-11-26 | [nym#7457](https://github.com/nymtech/nym/pull/7457) | Docs MCP: NymVPN in the index; the route reads only the store; one MCP-SERVER.md |
@@ -180,9 +183,6 @@ _Upcoming lists only work that has a public record: an open pull request in a pu
 | 2026-06-29 | [nym#6888](https://github.com/nymtech/nym/pull/6888) | plumbing for configurable EG |
 | 2026-06-15 | [nym#6872](https://github.com/nymtech/nym/pull/6872) | wasm demos docs components |
 | 2026-06-09 | [nym#6840](https://github.com/nymtech/nym/pull/6840) | TS SDK docs |
-| 2026-06-05 | [nym#6858](https://github.com/nymtech/nym/pull/6858) | Update scripts + CI for dryrun + version checking |
-| 2026-06-05 | [nym#6839](https://github.com/nymtech/nym/pull/6839) | New TS SDK packages |
-| 2026-06-03 | [nym#6846](https://github.com/nymtech/nym/pull/6846) | Smolmix RTT storm fix |
 
 </details>
 <!-- agent:end -->
