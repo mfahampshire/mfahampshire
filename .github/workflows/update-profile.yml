@@ -47,3 +47,6 @@ jobs:
             git commit -am "$message"
             git push
           fi
+      - name: Check the hand-written claims
+        # Last, so that a stale claim fails the run and sends the email but does not block the weekly update.
+        run: python scripts/update_profile.py --check-claims

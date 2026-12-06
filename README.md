@@ -15,8 +15,8 @@ What works today:
 
 What comes next (WIP 🚧):
 
-- **Codex** holds the records and the graph: it is an archive of the records from the public Nym repositories, with typed edges between the requirements, the threat model and the code. In a draft pull request, [Tracey](https://github.com/bearcove/tracey) traces each requirement of the mixnet core to its code and its test.
-- **A coherence agent** is planned. It will check whether a proposed change agrees with the records or contradicts them.
+- **The knowledge base** holds the records and the graph: it is an archive of the records from the public Nym repositories, with typed edges between the requirements, the threat model and the code. In a draft pull request, [Tracey](https://github.com/bearcove/tracey) traces each requirement of the mixnet core to its code and its test. <!-- still-true: change-open add-codex-snippets --> <!-- still-true: pr-open nym#7395 -->
+- **A coherence agent** is planned. It will check whether a proposed change agrees with the records or contradicts them. <!-- still-true: change-absent add-coherence-agent -->
 - **Other agents** can use the same records without the MCP server. We are evaluating bots for internal and external use.
 
 ## Working positions

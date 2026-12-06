@@ -90,6 +90,49 @@ def gh(*args: str) -> str:
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
+# A hand-written claim that can go out of date carries a comment: <!-- still-true: KIND ARGUMENT -->.
+CLAIM_RE = re.compile(r"<!-- still-true: (\S+) (\S+) -->")
+
+
+def path_exists(api_path: str) -> bool:
+    result = subprocess.run(["gh", "api", api_path], capture_output=True, text=True)
+    if result.returncode == 0:
+        return True
+    if "HTTP 404" in result.stderr:
+        return False
+    sys.exit(f"gh api {api_path} failed: {result.stderr.strip()}")
+
+
+def claim_holds(kind: str, argument: str) -> bool:
+    change = f"repos/{OWNER}/{OPENSPEC_REPO}/contents/openspec/changes/{argument}?ref={OPENSPEC_BRANCH}"
+    if kind == "change-open":
+        return path_exists(change)
+    if kind == "change-absent":
+        return not path_exists(change)
+    if kind == "pr-open":
+        repo, number = argument.split("#")
+        return json.loads(gh("pr", "view", number, "--repo", f"{OWNER}/{repo}", "--json", "state"))["state"] == "OPEN"
+    sys.exit(f"unknown claim kind: {kind}")
+
+
+def stale_claims(text: str, holds=claim_holds) -> list[str]:
+    stale = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        for kind, argument in CLAIM_RE.findall(line):
+            if not holds(kind, argument):
+                stale.append(f"README.md:{number}: no longer true: {kind} {argument}\n  {CLAIM_RE.sub('', line).strip()[:200]}")
+    return stale
+
+
+def check_claims() -> None:
+    before, _ = split_agent_block(README.read_text())
+    claims = CLAIM_RE.findall(before)
+    stale = stale_claims(before)
+    if stale:
+        sys.exit("\n".join(stale))
+    print(f"{len(claims)} hand-written claims checked, all still true.")
+
+
 def clean_body(body: str, chars: int = 1500) -> str:
     body = re.sub(r"<!-- Reviewable:start -->.*?<!-- Reviewable:end -->", "", body, flags=re.S)
     body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
@@ -381,8 +424,16 @@ def self_check() -> None:
     assert read_cursor(updated) == "2026-02-01T00:00:00Z"
     assert updated.index("## 2026-02-02: Stream keepalive") < updated.index("## 2026-01-01: Old")
     assert latest_entries(updated, 1).startswith("## 2026-02-02")
+    marked = "a\n- Draft <!-- still-true: pr-open nym#1 -->\n- Planned <!-- still-true: change-absent x -->\n"
+    assert stale_claims(marked, holds=lambda kind, argument: True) == []
+    assert stale_claims(marked, holds=lambda kind, argument: kind != "pr-open") == ["README.md:2: no longer true: pr-open nym#1\n  - Draft"]
     print("self-check passed")
 
 
 if __name__ == "__main__":
-    self_check() if "--self-check" in sys.argv else main()
+    if "--self-check" in sys.argv:
+        self_check()
+    elif "--check-claims" in sys.argv:
+        check_claims()
+    else:
+        main()
