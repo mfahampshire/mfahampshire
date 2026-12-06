@@ -1,10 +1,10 @@
-I work on the formal structure under technical documentation: typed records, the relations between them, and checks against the code. The purpose is documentation that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can use, not only people. Before this, most of my career was the explanation of complex systems to people, and the construction of software abstractions that help them use those systems.
+I build constrained knowledge bases, so that agents can reason inside guardrails. A knowledge base here is a set of typed records, the relations between them, and checks against the code. The purpose is a base that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can work from, not only people. Documentation for people is one output of the records. Before this, most of my career was the explanation of complex systems to people, through documentation, talks and workshops, and the construction of software abstractions that help them use those systems. I maintained each of those by hand.
 
 I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom: each packet goes through several nodes, with cover traffic and timing delays. I am the network and developer half of DevRel (the other half looks after node operators). I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
 
-## Documentation as a checked system
+## A knowledge base with checks
 
-The target is documentation generated from several kinds of typed record: prose snippets, code items, the threat model, and records of motivations and constraints. A knowledge graph of typed relations between the records asserts that they agree with each other and with the code. An integrator, an operator and a coding agent each get a different face of the documentation, made for their task from the same records. The links in each face come from the graph, so they are deterministic and checked. Automation compares the docs with the code and repairs them when they differ.
+The target is one set of typed records: prose snippets, code items, the threat model, and records of motivations and constraints. People write the prose and model records. A tool extracts the code records by symbol, and a check fails when a symbol changes or no longer exists. A knowledge graph of typed relations between the records asserts that they agree with each other and with the code. Each consumer gets a face that is generated from the same records: an integrator and an operator get documentation, and a coding agent gets retrieval and constraints. The links in each face come from the graph, so they are deterministic and checked. Automation compares the records with the code and repairs them when they differ.
 
 What works today:
 
@@ -24,8 +24,9 @@ What comes next (WIP 🚧):
 - An agent system is limited by the domain model under it. The model comes first: the expertise, the ontology and the constraints. The behaviour of the agents follows from its structure.
 - Knowledge must be recorded by kind. Intent, implementation and motivation are different records with different checks. A system prompt mixes them, and no quantity of mixed text gives an agent a coherent model.
 - Coherence can be measured, not only reviewed. Each snippet has a position in an embedding space, and a set of snippets that should agree but do not sit together shows a logical problem. This is an open question: how far a similarity measure goes before the problem needs a formal specification.
+- A check must be able to fail. A check that cannot fail gives no information about the records.
 - A coherence check adds no knowledge. It returns the contradictions in what is already recorded.
-- The speed of change in a codebase is now higher than a person can document by hand, so the documentation system must record constraints and the design space at a finer grain.
+- The speed of change in a codebase is now higher than a person can document by hand, so the knowledge base must record constraints and the design space at a finer grain.
 - An agent that takes part in a discussion must say that it is an agent.
 
 ## SDKs
@@ -39,7 +40,7 @@ The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and 
 
 ## Now
 
-An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests. This is the approach of "Documentation as a checked system", on a small scale.
+An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests. This is the approach of "A knowledge base with checks", on a small scale.
 
 <!-- agent:start -->
 _An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-11-30. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
