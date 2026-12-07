@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-12-04T12:36:31Z -->
+<!-- cursor: 2026-12-07T18:18:04Z -->
 <!-- entries:start -->
+
+## 2026-12-07: mix-fetch in Node.js, with fetch() arguments
+
+`@nymproject/mix-fetch`, `mix-dns` and `mix-websocket` run in Node.js 22 or later with the same API ([nym#7481](https://github.com/nymtech/nym/pull/7481)). A new `src/node.ts` entry point in mix-tunnel loads smolmix-wasm on the calling thread in place of a Web Worker. `fake-indexeddb` supplies IndexedDB. An `exports` map in `package.json` selects the browser or the Node build. The Node tests found two bugs that also affect the browser. `mixFetch` forwarded the caller's `Accept-Encoding`, but the wasm build has no decompressor, so ethers v6 received raw gzip. `mixFetch` now always sends `Accept-Encoding: identity`. The `close` event of `MixWebSocket` carries `code`, `reason` and `wasClean`.
+
+`mixFetch` takes the same arguments as `fetch()` ([nym#7491](https://github.com/nymtech/nym/pull/7491)). The input can be a string, a `URL` or a `Request`. Headers can be a plain object, a `Headers` instance or pairs. Before this change, smolmix-wasm dropped a `Headers` instance with no error. An abort rejects the promise, and the request inside the tunnel runs to completion. The new `mixGetUrl` function is an ethers v6 `getUrlFunc`, and viem takes `mixFetch` as its `fetchFn`. The `ci-lint-typescript.yml` workflow runs 15 offline `node:test` checks, and the TypeDoc pages for mix-fetch were regenerated. New docs pages cover Node.js, viem, ethers, the request shape, timeouts and cancellation ([nym#7492](https://github.com/nymtech/nym/pull/7492)). mix-fetch 3.1.0 and mix-tunnel, mix-dns and mix-websocket 0.3.5 were published ([nym#7497](https://github.com/nymtech/nym/pull/7497)).
+
 
 ## 2026-12-06: Nym code shard follows the newest release
 
