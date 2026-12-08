@@ -2,7 +2,7 @@ name: Update profile
 
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -48,5 +48,5 @@ jobs:
             git push
           fi
       - name: Check the hand-written claims
-        # Last, so that a stale claim fails the run and sends the email but does not block the weekly update.
+        # Last, so that a stale claim fails the run and sends the email but does not block the daily update.
         run: python scripts/update_profile.py --check-claims
