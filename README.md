@@ -1,8 +1,8 @@
-I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code.
+I build two things at [Nym](https://nym.com), a mixnet that hides who communicates with whom: constrained knowledge bases, and SDKs that are networking abstractions over the mixnet. I am the network and developer half of DevRel there. I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations.
 
-I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom. I am the network and developer half of DevRel: I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
+**Knowledge bases.** I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code.
 
-## SDKs
+**SDKs.** The mixnet carries IP packets to an exit gateway, so [`smolmix`](https://nym.com/docs/developers/smolmix) runs a userspace TCP/IP stack ([smoltcp](https://docs.rs/smoltcp)) on top of it and gives a Rust application `TcpStream` and `UdpSocket` types that work with tokio. The same crate compiles to WebAssembly for the browser, where a page has no raw sockets. The [browser stack](https://nym.com/docs/developers/mix-architecture) therefore brings its own network stack: one WASM module in a Web Worker holds the mixnet client, smoltcp for TCP and UDP, and rustls for TLS, and its one connection to the outside is a WebSocket to an entry gateway. The npm packages on top give a web application replacements for `fetch` and `WebSocket` that go through the mixnet.
 
 | Language | Packages |
 |---|---|
@@ -11,7 +11,7 @@ I do this work at [Nym](https://nym.com), a mixnet that hides who communicates w
 
 ## Now
 
-An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
+An agent writes this section each day, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
 
 <!-- agent:start -->
 _An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-12-07. Full log, with no time limit: [HISTORY.md](HISTORY.md)._

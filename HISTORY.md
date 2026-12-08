@@ -2,7 +2,7 @@
 
 Newest entry first. Each entry records the pull requests I merged into public `nymtech` repositories since the entry before it. The README shows the newest entry. This log has no time limit: the README covers only the last 180 days (`WINDOW_DAYS` in the script), and entries older than that stay here.
 
-The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
+The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a daily workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
 <!-- cursor: 2026-12-07T18:18:04Z -->
 <!-- entries:start -->
