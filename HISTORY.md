@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from May to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a daily workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-12-07T18:18:04Z -->
+<!-- cursor: 2026-12-08T08:36:15Z -->
 <!-- entries:start -->
+
+## 2026-12-08: Package runtimes documented, TypeScript code indexed from develop
+
+The docs name the runtime of each TypeScript package ([nym#7498](https://github.com/nymtech/nym/pull/7498)). mix-tunnel, mix-fetch, mix-dns and mix-websocket run in a browser, a WebView or Node.js 22 or later. `@nymproject/sdk` runs in a browser or a WebView. nym-sdk, nym-smolmix and nym-smoldvpn are native. The landing page, the developers overview, the mix-* pages and `public/llms.txt` state these runtimes. The mix-* architecture pages place the Web Worker in the browser build and the Node.js build on the calling thread. Browser-only statements on the caveat, security and integration pages say "in a browser". mix-dns is described as DNS-over-HTTPS. Node.js examples sit next to the browser examples.
+
+`search_code` serves the TypeScript packages from the head of `develop` ([nym#7499](https://github.com/nymtech/nym/pull/7499)). The nym code shard follows `nym-binaries-v*` releases, so it held TypeScript code older than the npm packages. A new shard, `nym-ts/code`, indexes `sdk/typescript/packages`, `sdk/typescript/examples` and `wasm/smolmix`. These roots moved from `ROOTS` to `TS_ROOTS` in `documentation/indexed-sources.mjs`, and their chunk ids start with `nym-ts/`. The `cd-retrieval-store.yml` workflow has a `code-ts` job that runs on each push to `develop` and on dispatch, with its own concurrency group and cache prefix. The dispatch input `both` is now `all`. The probe file `mcp-probes/retrieval-ts.json` tracks `develop`, and its Node.js examples probe is a hard check.
+
 
 ## 2026-12-07: mix-fetch in Node.js, with fetch() arguments
 
