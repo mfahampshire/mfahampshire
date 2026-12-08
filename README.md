@@ -1,37 +1,8 @@
-I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code. The purpose is a base that (a) adjusts itself when the system changes, so that it stays correct as complexity grows, and (b) agents can work from, not only people. Public documentation is one output of the records. Before this, most of my career was the explanation of complex systems to people, through documentation, talks and workshops, and the construction of software abstractions that help them use those systems. I maintained each of those by hand.
+I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code.
 
-I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom: each packet goes through several nodes, with cover traffic and timing delays. I am the network and developer half of DevRel (the other half looks after node operators). I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
-
-## A knowledge base with checks
-
-The target is one set of typed records: prose snippets, code items, the threat model, and records of motivations and constraints (for example, a typed threat model that justifies the decentralisation of a system design). People write the prose and model records. A tool extracts the code records by symbol, and a check fails when a symbol changes or no longer exists. A knowledge graph of typed relations between the records asserts that they agree with each other and with the code. Each consumer gets a face that is generated from the same records: an integrator and an operator get documentation, and a coding agent gets retrieval and constraints. The links in each face come from the graph, so they are deterministic and checked. Automation compares the records with the code and repairs them when they differ.
-
-What works today:
-
-- Most sections of the docs have one source, and CI fails when a fact that comes from the code differs from the code ([how the docs are checked](https://nym.com/docs/about/how-these-docs-are-checked)).
-- One retrieval store holds the docs and the code of the Nym monorepo and the NymVPN client. The [docs MCP server](https://nym.com/docs/use-with-ai/mcp) reads from it for coding agents.
-- A scenario suite tests whether an agent that reads only the docs finds the answer and stays inside what Nym does ([nym#7027](https://github.com/nymtech/nym/pull/7027)). Probe files state what the server must return, and a workflow runs them each day ([nym#7456](https://github.com/nymtech/nym/pull/7456)).
-- Retrieval changes are measured: one release cut the import-only hits in the top six results for 10 NymVPN questions from 18 of 60 to 0 ([retrieval-indexer#11](https://github.com/nymtech/retrieval-indexer/pull/11)).
-
-What comes next (WIP 🚧):
-
-- **The knowledge base** holds the records and the graph: it is an archive of the records from the public Nym repositories, with typed edges between the requirements, the threat model and the code. In a draft pull request, [Tracey](https://github.com/bearcove/tracey) traces each requirement of the mixnet core to its code and its test. <!-- still-true: change-open add-codex-snippets --> <!-- still-true: pr-open nym#7395 -->
-- **A coherence agent** is planned. It will check whether a proposed change agrees with the records or contradicts them. <!-- still-true: change-absent add-coherence-agent -->
-- **Other agents** can use the same records without the MCP server. We are evaluating bots for internal and external use.
-
-## Working positions
-
-- An agent system is limited by the domain model under it. The model comes first: the expertise, the ontology and the constraints. The behaviour of the agents follows from its structure.
-- Knowledge must be recorded by kind. Intent, implementation and motivation are different records with different checks. A system prompt mixes them, and no quantity of mixed text gives an agent a coherent model.
-- Coherence can be measured, not only reviewed. Each snippet has a position in an embedding space, and a set of snippets that should agree but do not sit together shows a logical problem. This is an open question: how far a similarity measure goes before the problem needs a formal specification.
-- A check must be able to fail. A check that cannot fail gives no information about the records.
-- A coherence check adds no knowledge. It returns the contradictions in what is already recorded.
-- The speed of change in a codebase is now higher than a person can document by hand, so the knowledge base must record constraints and the design space at a finer grain.
-- An agent that takes part in a discussion must say that it is an agent.
+I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom. I am the network and developer half of DevRel: I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations for the mixnet.
 
 ## SDKs
-
-The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and UDP sockets over the mixnet, and give a browser application replacements for `fetch` and `WebSocket`. I built the Stream module of the Rust SDK ([nym#6318](https://github.com/nymtech/nym/pull/6318), [nym#6320](https://github.com/nymtech/nym/pull/6320)), the native `smolmix` crate ([nym#6321](https://github.com/nymtech/nym/pull/6321)) and the browser stack ([nym#6784](https://github.com/nymtech/nym/pull/6784), [nym#6839](https://github.com/nymtech/nym/pull/6839)). A browser has no raw sockets, so that stack runs in a Web Worker as one Rust WASM module: smoltcp for TCP and UDP, rustls for TLS, and DNS-over-HTTPS.
 
 | Language | Packages |
 |---|---|
@@ -40,7 +11,7 @@ The [Nym SDKs](https://nym.com/docs/developers) give a Rust application TCP and 
 
 ## Now
 
-An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests. This is the approach of "A knowledge base with checks", on a small scale.
+An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
 
 <!-- agent:start -->
 _An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-12-07. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
