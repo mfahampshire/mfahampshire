@@ -318,7 +318,7 @@ def render_pr_table(prs: list[dict]) -> tuple[str, int]:
 def render_agent_block(output: dict, prs: list[dict], today: str) -> str:
     table, row_count = render_pr_table(prs)
     return f"""{AGENT_START}
-_An agent ({MODEL}) writes this section from my pull requests and OpenSpec changes in public `{OWNER}` repositories. It covers the last {WINDOW_DAYS} days. Last updated: {today}. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
+_An agent writes this section from my pull requests and OpenSpec changes in public `{OWNER}` repositories. It covers the last {WINDOW_DAYS} days. Last updated: {today}. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 
 ### Latest: {output['entry_title']} ({today})
 

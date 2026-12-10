@@ -11,7 +11,7 @@ The prose on the site is in Markdown files in `site/src/copy/`. Each throughline
 
 ## The log
 
-Each Monday at 06:00 UTC, a GitHub workflow collects my pull requests that were merged in public `nymtech` repositories since the last entry. If there are none, the run stops. If there are some, a model writes the entry (Claude Opus 5.5, or the API's fallback model if Opus declines). Then a script checks the output before it writes `HISTORY.md`:
+Each Monday at 06:00 UTC, a GitHub workflow collects my pull requests that were merged in public `nymtech` repositories since the last entry. If there are none, the run stops. If there are some, an agent writes the entry. Then a script checks the output before it writes `HISTORY.md`:
 
 - A link to a pull request must be one of my merged pull requests from the last year.
 - Any other link must be a nym.com/docs page or a page in one of those repositories, and it must return 200 with no redirect.
