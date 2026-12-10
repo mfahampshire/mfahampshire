@@ -17,6 +17,7 @@ const hasPosts = (await publishedPosts()).length > 0;
 const nav = [
   { href: '/work/', label: '/work' },
   { href: hasPosts ? '/blog/' : undefined, label: '/blog' },
+  { href: '/colophon/', label: '/colophon' },
 ];
 ---
 

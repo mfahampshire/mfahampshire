@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter as colophon } from '../copy/colophon.md';
+---
+
+<Base title={colophon.title} description={colophon.description}>
+  <article>
+    <header class="intro">
+      <h1>{colophon.title}</h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
