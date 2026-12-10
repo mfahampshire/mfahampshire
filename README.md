@@ -14,7 +14,7 @@ I build two things at [Nym](https://nym.com), a mixnet that hides who communicat
 An agent writes this section each day, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
 
 <!-- agent:start -->
-_An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 180 days. Last updated: 2026-12-09. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
+_An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 365 days. Last updated: 2026-12-09. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 
 ### Latest: mix-fetch 3.1.1 published, nym-ts shard checked (2026-12-09)
 
@@ -105,7 +105,7 @@ _Upcoming lists only work that has a public record: an open pull request in a pu
 - The record of the Nextra 4 docs migration covers the cleanup, the generator changes and the App Router move ([nextra-4-docs-migration](https://github.com/nymtech/nym/tree/develop/openspec/changes/nextra-4-docs-migration), 30 of 44 tasks).
 
 <details>
-<summary>Merged pull requests in public nymtech repositories in the last 180 days, since 2026-06-12 (74)</summary>
+<summary>Merged pull requests in public nymtech repositories in the last 365 days, since 2025-12-10 (119)</summary>
 
 | Merged | PR | Title |
 |---|---|---|
@@ -183,6 +183,51 @@ _Upcoming lists only work that has a public record: an open pull request in a pu
 | 2026-06-30 | [nym#6922](https://github.com/nymtech/nym/pull/6922) | bump docs sdk version |
 | 2026-06-29 | [nym#6888](https://github.com/nymtech/nym/pull/6888) | plumbing for configurable EG |
 | 2026-06-15 | [nym#6872](https://github.com/nymtech/nym/pull/6872) | wasm demos docs components |
+| 2026-06-09 | [nym#6840](https://github.com/nymtech/nym/pull/6840) | TS SDK docs |
+| 2026-06-05 | [nym#6858](https://github.com/nymtech/nym/pull/6858) | Update scripts + CI for dryrun + version checking |
+| 2026-06-05 | [nym#6839](https://github.com/nymtech/nym/pull/6839) | New TS SDK packages |
+| 2026-06-03 | [nym#6846](https://github.com/nymtech/nym/pull/6846) | Smolmix RTT storm fix |
+| 2026-05-28 | [nym#6784](https://github.com/nymtech/nym/pull/6784) | smolmix wasm |
+| 2026-05-28 | [nym#6835](https://github.com/nymtech/nym/pull/6835) | test CI |
+| 2026-05-22 | [nym#6801](https://github.com/nymtech/nym/pull/6801) | Remove dom-utils |
+| 2026-05-22 | [nym#6800](https://github.com/nymtech/nym/pull/6800) | Remove Node tester |
+| 2026-05-22 | [nym#6798](https://github.com/nymtech/nym/pull/6798) | Remove nym-browser-extension |
+| 2026-05-22 | [nym#6796](https://github.com/nymtech/nym/pull/6796) | wasm cleanse full nym wasm |
+| 2026-05-19 | [nym#6776](https://github.com/nymtech/nym/pull/6776) | mobile integrations docs tweak |
+| 2026-05-13 | [nym#6716](https://github.com/nymtech/nym/pull/6716) | smolmix docs |
+| 2026-05-13 | [nym#6769](https://github.com/nymtech/nym/pull/6769) | docs voicing consistency |
+| 2026-05-01 | [nym#6722](https://github.com/nymtech/nym/pull/6722) | Move pricing into table format |
+| 2026-04-30 | [nym#6721](https://github.com/nymtech/nym/pull/6721) | tweak subheading |
+| 2026-04-30 | [nym#6719](https://github.com/nymtech/nym/pull/6719) | BYON section in NymVPNCLI docs |
+| 2026-04-22 | [nym#6699](https://github.com/nymtech/nym/pull/6699) | Remove unused header in changelog |
+| 2026-04-14 | [nym#6321](https://github.com/nymtech/nym/pull/6321) | mixtcp |
+| 2026-04-10 | [nym#6660](https://github.com/nymtech/nym/pull/6660) | docs redirect tweaks |
+| 2026-04-10 | [nym#6566](https://github.com/nymtech/nym/pull/6566) | sdk docrs |
+| 2026-04-10 | [nym#6659](https://github.com/nymtech/nym/pull/6659) | Update revs for all tutorials to current release & tweak tutorial |
+| 2026-04-09 | [nym#6658](https://github.com/nymtech/nym/pull/6658) | Minor grammar tweaks |
+| 2026-04-09 | [nym#6494](https://github.com/nymtech/nym/pull/6494) | docs-diataxis-ify |
+| 2026-03-27 | [nym#6320](https://github.com/nymtech/nym/pull/6320) | sdk stream wrapper |
+| 2026-03-24 | [nym#6605](https://github.com/nymtech/nym/pull/6605) | Make mobile friendly |
+| 2026-03-24 | [nym#6603](https://github.com/nymtech/nym/pull/6603) | hotfix |
+| 2026-03-24 | [nym#6593](https://github.com/nymtech/nym/pull/6593) | docs theme rework |
+| 2026-03-19 | [nym#6573](https://github.com/nymtech/nym/pull/6573) | lp stream framing |
+| 2026-03-18 | [nym#6523](https://github.com/nymtech/nym/pull/6523) | mixfetch docs tweak |
+| 2026-03-18 | [nym#6560](https://github.com/nymtech/nym/pull/6560) | Only publish mixfetch in script |
+| 2026-03-13 | [nym#6318](https://github.com/nymtech/nym/pull/6318) | asyncread asyncwrite nym client |
+| 2026-03-12 | [nym#6559](https://github.com/nymtech/nym/pull/6559) | update nymvpn cli docs |
+| 2026-03-12 | [nym#6553](https://github.com/nymtech/nym/pull/6553) | Version bump |
+| 2026-03-11 | [nym#6539](https://github.com/nymtech/nym/pull/6539) | mixfetch concurrentcy tweak |
+| 2026-03-04 | [nym#6515](https://github.com/nymtech/nym/pull/6515) | sitemap generation fix |
+| 2026-02-25 | [nym#6488](https://github.com/nymtech/nym/pull/6488) | ci seo tweaks |
+| 2026-02-25 | [nym#6480](https://github.com/nymtech/nym/pull/6480) | docs theme tweaks |
+| 2026-02-24 | [nym#6479](https://github.com/nymtech/nym/pull/6479) | Update MixFetch docs playground + components |
+| 2026-02-23 | [nym#6417](https://github.com/nymtech/nym/pull/6417) | mixfetch concurrent test |
+| 2026-02-11 | [nym#6447](https://github.com/nymtech/nym/pull/6447) | quick patch docs |
+| 2026-02-10 | [nym#6443](https://github.com/nymtech/nym/pull/6443) | remove doubled and bring up to date |
+| 2026-02-10 | [nym#6438](https://github.com/nymtech/nym/pull/6438) | Add Lychee linkchecker for inter-doc links |
+| 2026-02-03 | [nym#6343](https://github.com/nymtech/nym/pull/6343) | crates publishing tweaks |
+| 2026-01-19 | [nym#6270](https://github.com/nymtech/nym/pull/6270) | crates io prep v2 |
+| 2026-01-09 | [ci-playground#11](https://github.com/nymtech/ci-playground/pull/11) | crates io prep build.yml |
 
 </details>
 <!-- agent:end -->
