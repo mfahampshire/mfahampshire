@@ -1,0 +1,612 @@
+---
+// The moving dithered background, and the /fidget panel that tunes it.
+// Settings come from the URL (?px=2&speed=0.5...), then from what the viewer last chose, then from the first preset.
+// The field dithers from the light colour to the deep colour, through a tone mixed from the two.
+const presets = [
+  { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 2, speed: 0.5, strength: 1, scale: 420, fps: 30 },
+  { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 1, speed: 2.5, strength: 0.8, scale: 340, fps: 60 },
+  { name: 'sea glass', pattern: 'silk', dither: 'ordered', light: '#eef2ec', deep: '#8db5a8', px: 2, speed: 0.8, strength: 1, scale: 500, fps: 30 },
+];
+const defaults = presets[0];
+const patterns = ['clouds', 'smoke', 'billow', 'silk'];
+const dithers = ['grain', 'ordered'];
+const controls = [
+  { key: 'px', label: 'pixels', min: 1, max: 5, step: 1 },
+  { key: 'speed', label: 'speed', min: 0, max: 10, step: 0.1 },
+  { key: 'strength', label: 'strength', min: 0.3, max: 1.6, step: 0.05 },
+  { key: 'scale', label: 'wave size', min: 100, max: 900, step: 20 },
+  { key: 'fps', label: 'frame rate', min: 5, max: 60, step: 5 },
+] as const;
+---
+
+<canvas class="field" aria-hidden="true"></canvas>
+
+<div id="fidget" popover>
+  <form class="fidget">
+    <label class="row">
+      <span>pattern</span>
+      <select name="pattern">{patterns.map((name) => <option selected={name === defaults.pattern}>{name}</option>)}</select>
+    </label>
+    <label class="row">
+      <span>dither</span>
+      <select name="dither">{dithers.map((name) => <option selected={name === defaults.dither}>{name}</option>)}</select>
+    </label>
+    <div class="row">
+      <span>colours</span>
+      <span class="swatches">
+        <input type="color" name="light" value={defaults.light} aria-label="light colour" />
+        <input type="color" name="deep" value={defaults.deep} aria-label="deep colour" />
+      </span>
+    </div>
+    {controls.map((c) => (
+      <label class="row">
+        <span>{c.label}</span>
+        <input type="range" name={c.key} min={c.min} max={c.max} step={c.step} value={defaults[c.key]} />
+        <output name={`${c.key}-out`}>{defaults[c.key]}</output>
+      </label>
+    ))}
+    <label class="check">
+      <input type="checkbox" name="islands" />
+      block background
+    </label>
+    <div class="foot">
+      <div class="presets" data-presets={JSON.stringify(presets)}>
+        <button type="button" data-step="-1" aria-label="previous preset">&lsaquo;</button>
+        <output name="preset"></output>
+        <button type="button" data-step="1" aria-label="next preset">&rsaquo;</button>
+      </div>
+      <button type="reset">reset</button>
+    </div>
+  </form>
+</div>
+
+<style is:global>
+  /* No islands: black text sits on the field, which dithers from near white to burnt orange.
+     One look for both schemes. Worst-case contrast, on the default deep colour: ink 6.5:1, muted 4.7:1, links 5.1:1. */
+  :root,
+  :root:root {
+    color-scheme: light;
+    --bg: #f6f1ea;
+    --ink: #111111;
+    --muted: #3a2a20;
+    --accent: #4a1803;
+    --feather: 24px;
+  }
+
+  /* On the field, colour alone does not mark a link, so links get an underline. */
+  main a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  body {
+    background: var(--bg);
+  }
+
+  .field {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    image-rendering: pixelated;
+  }
+
+  /* Islands, when "block background" is on: opaque under the text, and the opacity falls off at the edges into the field.
+     The first shadow has a spread equal to its blur, so it is almost opaque at the box edge and joins the box with no step.
+     Two wider, fainter shadows give the fade a long tail, so the field brightens gently towards each island. */
+  .islands .site-header > *,
+  .islands .intro,
+  .islands .panel,
+  .islands .prose,
+  .islands .section {
+    background: var(--bg);
+    box-shadow:
+      0 0 var(--feather) var(--feather) var(--bg),
+      0 0 calc(var(--feather) * 3) var(--feather) color-mix(in srgb, var(--bg) 55%, transparent),
+      0 0 calc(var(--feather) * 6) calc(var(--feather) * 2) color-mix(in srgb, var(--bg) 25%, transparent);
+  }
+
+  /* The top bar is two islands: the name on the left and the nav on the right. */
+  .site-header {
+    padding-top: 32px;
+    align-items: center;
+  }
+
+  .site-header > * {
+    padding: 8px 16px;
+  }
+
+  .intro,
+  .prose,
+  .section {
+    margin-top: calc(var(--feather) * 2);
+    padding: 4px 28px 24px;
+    border: 0;
+  }
+
+  .intro {
+    padding-top: 28px;
+  }
+
+  .panels {
+    gap: calc(var(--feather) * 2);
+    margin-top: calc(var(--feather) * 2);
+  }
+
+  .panel.panel {
+    padding: 4px 28px 24px;
+    border: 0;
+  }
+
+  .page {
+    padding-bottom: calc(var(--feather) * 2);
+  }
+
+  .fidget-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  #fidget {
+    inset: 84px clamp(20px, 5vw, 64px) auto auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    color: var(--ink);
+  }
+
+  /* Frosted glass: the blur turns the grain under the panel into a smooth tint. */
+  .fidget {
+    display: grid;
+    gap: 8px;
+    width: 272px;
+    padding: 14px 16px 12px;
+    font-size: 13px;
+    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 12px 40px -16px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+
+  .fidget .row {
+    display: grid;
+    grid-template-columns: 5.5em 1fr 2.4em;
+    gap: 10px;
+    align-items: center;
+    min-height: 22px;
+  }
+
+  .fidget .row > span:first-child,
+  .fidget .check {
+    color: var(--muted);
+  }
+
+  /* A menu or the swatches take the value column too. */
+  .fidget .row > :nth-child(2):last-child {
+    grid-column: 2 / -1;
+  }
+
+  .fidget output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .fidget select {
+    appearance: none;
+    padding: 2px 16px 2px 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23111'/%3E%3C/svg%3E") no-repeat right 2px center;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .fidget .swatches {
+    display: flex;
+    gap: 8px;
+  }
+
+  .fidget input[type='color'] {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .fidget input[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .fidget input[type='color']::-webkit-color-swatch {
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .fidget input[type='color']::-moz-color-swatch {
+    border: 0;
+    border-radius: 50%;
+  }
+
+  /* A thin track and a small round thumb. Firefox also fills the track up to the thumb. */
+  .fidget input[type='range'] {
+    appearance: none;
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .fidget input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .fidget input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .fidget input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .fidget input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ink);
+  }
+
+  .fidget input[type='range']::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .fidget :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .fidget .check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .fidget .check input {
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .fidget .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+
+  .fidget .presets {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .fidget .presets output {
+    min-width: 5.5em;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .fidget button {
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .fidget .presets button {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* The panel fades in and drops a few pixels when it opens. */
+  @media (prefers-reduced-motion: no-preference) {
+    #fidget {
+      transition:
+        opacity 0.18s,
+        translate 0.18s,
+        display 0.18s allow-discrete,
+        overlay 0.18s allow-discrete;
+    }
+
+    #fidget:not(:popover-open) {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+
+    @starting-style {
+      #fidget:popover-open {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.field')!;
+  const context = canvas.getContext('2d')!;
+  const form = document.querySelector<HTMLFormElement>('form.fidget')!;
+  const controls = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')];
+
+  // The viewer's last choice is a convenience only. Storage can be blocked, so each access is guarded.
+  const storageKey = 'field';
+  const load = (): Record<string, unknown> => {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      return value && typeof value === 'object' ? value : {};
+    } catch {
+      return {};
+    }
+  };
+
+  const isCheckbox = (control: HTMLInputElement | HTMLSelectElement): control is HTMLInputElement =>
+    control instanceof HTMLInputElement && control.type === 'checkbox';
+  const current = (control: HTMLInputElement | HTMLSelectElement) =>
+    isCheckbox(control) ? (control.checked ? '1' : '') : control.value;
+
+  const save = () => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(controls.map((c) => [c.name, current(c)]))));
+    } catch {}
+  };
+
+  const fromUrl = new URLSearchParams(location.search);
+  const stored = load();
+  for (const control of controls) {
+    const chosen = fromUrl.get(control.name) ?? stored[control.name];
+    if (chosen == null) continue;
+    const value = String(chosen);
+    if (isCheckbox(control)) {
+      control.checked = value === '1';
+      continue;
+    }
+    // The browser changes a value that the control cannot hold (an unknown option, a number out of range). Then the control keeps its default.
+    const initial = control.value;
+    control.value = value;
+    if (control.value !== value) control.value = initial;
+  }
+
+  // A preset sets each control that it names. It leaves "block background" as the viewer chose it.
+  const presetBox = form.querySelector<HTMLElement>('.presets')!;
+  const presets: Record<string, string | number>[] = JSON.parse(presetBox.dataset.presets!);
+  const presetName = presetBox.querySelector('output')!;
+  const presetIndex = () =>
+    presets.findIndex((preset) => controls.every((c) => !(c.name in preset) || String(preset[c.name]) === current(c)));
+
+  const settings: Record<string, number> = {};
+  const choice: Record<string, string> = {};
+  const readSettings = () => {
+    for (const control of controls) {
+      if (control instanceof HTMLSelectElement) choice[control.name] = control.value;
+      else if (control.type === 'checkbox') document.documentElement.classList.toggle('islands', control.checked);
+      else if (control.type === 'range') settings[control.name] = Number(control.value);
+      else choice[control.name] = control.value;
+      const output = form.querySelector(`output[name="${control.name}-out"]`);
+      if (output) output.textContent = control.value;
+    }
+    presetName.textContent = presets[presetIndex()]?.name.toString() ?? 'custom';
+  };
+
+  // Value noise: a hashed lattice with smooth interpolation.
+  const hash = (x: number, y: number) => {
+    let h = (x * 374761393 + y * 668265263) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const noise = (x: number, y: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const u = smooth(x - xi);
+    const v = smooth(y - yi);
+    const top = hash(xi, yi) + (hash(xi + 1, yi) - hash(xi, yi)) * u;
+    const bottom = hash(xi, yi + 1) + (hash(xi + 1, yi + 1) - hash(xi, yi + 1)) * u;
+    return top + (bottom - top) * v;
+  };
+
+  const tau = Math.PI * 2;
+  let width = 0;
+  let height = 0;
+
+  // Three octaves of noise, each offset so that the lattices do not line up.
+  const fbm = (x: number, y: number) =>
+    (4 * noise(x, y) + 2 * noise(x * 2.03 + 17.1, y * 2.03 + 9.2) + noise(x * 4.01 + 3.7, y * 4.01 + 31.4)) / 7;
+  const contrast = (v: number, k: number) => 0.5 + (v - 0.5) * k;
+
+  // Each pattern maps a field pixel and a time to a value near 0 to 1 (the draw clamps it). s is the wave size in field pixels.
+  const patterns: Record<string, (x: number, y: number, t: number, s: number) => number> = {
+    // Two noise layers that drift in different directions, so the field morphs instead of sliding.
+    clouds: (x, y, t, s) => 0.6 * noise(x / s + t, y / s) + 0.4 * noise((x / s) * 2.1, (y / s) * 2.1 - t * 1.3),
+    // Noise that bends noise (domain warping), so the shapes curl and fold.
+    smoke: (x, y, t, s) => {
+      const u = x / s;
+      const v = y / s;
+      const qx = fbm(u + t * 0.15, v);
+      const qy = fbm(u + 5.2, v + 1.3 - t * 0.12);
+      return contrast(fbm(u + 3 * qx + t * 0.1, v + 3 * qy), 1.6);
+    },
+    // Folded noise: soft round puffs with darker seams between them.
+    billow: (x, y, t, s) => {
+      const u = x / s;
+      const v = y / s;
+      const a = Math.abs(2 * noise(u + t * 0.4, v) - 1);
+      const b = Math.abs(2 * noise(u * 2.1 - t * 0.3, v * 2.1 + 7.7) - 1);
+      return contrast(1 - (0.65 * a + 0.35 * b), 1.4);
+    },
+    // Bands that slow noise sways from side to side, with a soft glow that drifts over them.
+    silk: (x, y, t, s) => {
+      const u = x / s;
+      const v = y / s;
+      const sway = fbm(u * 0.4 + t * 0.15, v * 0.6 - t * 0.05) * 6;
+      const band = (0.5 + 0.5 * Math.sin((u * 1.4 + sway) * tau)) ** 2;
+      const glow = fbm(u * 0.9 - t * 0.12, v * 0.9 + 4.1);
+      return contrast(0.3 + 1.12 * band * glow, 1.1);
+    },
+  };
+
+  // Threshold tiles for the dither. Grain is random and shifts each frame, so it shimmers. Ordered is an 8x8 Bayer matrix and stays still.
+  const grainSize = 128;
+  const grain = Float32Array.from({ length: grainSize * grainSize }, Math.random);
+  // Each step doubles the matrix: [[4m, 4m + 2], [4m + 3, 4m + 1]].
+  const bayer = (n: number): number[][] => {
+    if (n === 1) return [[0]];
+    const m = bayer(n / 2);
+    const quadrant = (add: number) => m.map((row) => row.map((v) => 4 * v + add));
+    const [a, b, c, d] = [0, 2, 3, 1].map(quadrant);
+    return [...a.map((row, r) => [...row, ...b[r]]), ...c.map((row, r) => [...row, ...d[r]])];
+  };
+  const orderedSize = 8;
+  const ordered = Float32Array.from(bayer(orderedSize).flat(), (v) => (v + 0.5) / (orderedSize * orderedSize));
+
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  // ImageData is little-endian RGBA, so the 32-bit value is ABGR.
+  const pack = ([r, g, b]: number[]) => (255 << 24) | (b << 16) | (g << 8) | r;
+  // 0.625 is the weight that best matches the earlier hand-picked middle tone, #e3b08c.
+  const middle = (a: number[], b: number[]) => a.map((v, i) => Math.round(v + (b[i] - v) * 0.625));
+
+  // The patterns are smooth, so they are sampled on a coarse grid and interpolated per pixel.
+  const step = 8;
+  let columns = 0;
+  let rows = 0;
+  let coarse: Float32Array;
+  let image: ImageData;
+  let pixels: Uint32Array;
+  let palette: number[] = [];
+
+  const resize = () => {
+    width = Math.ceil(innerWidth / settings.px);
+    height = Math.ceil(innerHeight / settings.px);
+    columns = Math.ceil(width / step) + 2;
+    rows = Math.ceil(height / step) + 2;
+    canvas.width = width;
+    canvas.height = height;
+    coarse = new Float32Array(columns * rows);
+    image = context.createImageData(width, height);
+    pixels = new Uint32Array(image.data.buffer);
+    const light = rgb(choice.light);
+    const deep = rgb(choice.deep);
+    palette = [light, middle(light, deep), deep].map(pack);
+  };
+
+  let t = 0;
+  const draw = () => {
+    const pattern = patterns[choice.pattern];
+    // The wave size scales with the pixel size, so the shapes keep their size on screen.
+    const s = settings.scale * (2 / settings.px);
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns; i++) coarse[i + j * columns] = pattern(i * step, j * step, t, s);
+    }
+    const levels = palette.length - 1;
+    const strength = settings.strength;
+    const isGrain = choice.dither !== 'ordered';
+    const tile = isGrain ? grain : ordered;
+    const size = isGrain ? grainSize : orderedSize;
+    const ox = isGrain ? (Math.random() * size) | 0 : 0;
+    const oy = isGrain ? (Math.random() * size) | 0 : 0;
+    for (let y = 0; y < height; y++) {
+      const j = (y / step) | 0;
+      const fy = y / step - j;
+      const tileRow = ((y + oy) % size) * size;
+      for (let x = 0; x < width; x++) {
+        const i = (x / step) | 0;
+        const fx = x / step - i;
+        const a = coarse[i + j * columns];
+        const b = coarse[i + 1 + j * columns];
+        const c = coarse[i + (j + 1) * columns];
+        const d = coarse[i + 1 + (j + 1) * columns];
+        const top = a + (b - a) * fx;
+        const value = top + (c + (d - c) * fx - top) * fy;
+        const level = Math.min(Math.max(value * strength * levels, 0), levels - 0.001);
+        const low = level | 0;
+        const up = level - low > tile[tileRow + ((x + ox) % size)];
+        pixels[x + y * width] = palette[up ? low + 1 : low];
+      }
+    }
+    context.putImageData(image, 0, 0);
+  };
+
+  const update = () => {
+    readSettings();
+    resize();
+    draw();
+  };
+
+  form.addEventListener('input', () => {
+    update();
+    save();
+  });
+  // A reset sets the controls back after the event, so the update waits one task.
+  form.addEventListener('reset', () =>
+    setTimeout(() => {
+      update();
+      save();
+    }),
+  );
+  presetBox.addEventListener('click', (event) => {
+    const step = Number((event.target as HTMLElement).dataset.step);
+    if (!step) return;
+    // From "custom", the next preset is the first and the previous preset is the last.
+    const index = presetIndex();
+    const from = index < 0 && step < 0 ? 0 : index;
+    const preset = presets[(from + step + presets.length) % presets.length];
+    for (const control of controls) if (control.name in preset) control.value = String(preset[control.name]);
+    update();
+    save();
+  });
+  addEventListener('resize', update);
+  update();
+
+  // Time accumulates, so a change of speed does not make the field jump. The step is capped for a tab that was hidden.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  let lastDraw = 0;
+  const frame = (now: number) => {
+    t += (Math.min(now - last, 100) / 1000) * settings.speed;
+    last = now;
+    if (now - lastDraw >= 1000 / settings.fps) {
+      lastDraw = now;
+      draw();
+    }
+    // requestAnimationFrame does not run in a hidden tab, so the field stops there with no extra code.
+    requestAnimationFrame(frame);
+  };
+  if (!reduceMotion) requestAnimationFrame(frame);
+</script>

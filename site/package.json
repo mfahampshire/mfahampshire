@@ -1,0 +1,22 @@
+{
+  "name": "site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check:log": "node src/lib/history.check.ts"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource/rethink-sans": "^5.3.0",
+    "astro": "^7.4.14",
+    "github-slugger": "^2.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3"
+  }
+}

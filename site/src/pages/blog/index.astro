@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { isoDate, publishedPosts } from '../../lib/posts';
+
+const posts = await publishedPosts();
+---
+
+<Base title="Writing">
+  <section class="intro">
+    <h1>Writing</h1>
+  </section>
+
+  <section class="section">
+    {posts.length === 0 ? (
+      <p class="muted">Nothing here yet.</p>
+    ) : (
+      <ul class="rows">
+        {posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            <span class="date">{isoDate(post.data.date)}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>

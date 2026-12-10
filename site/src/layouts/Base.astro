@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import Field from '../components/Field.astro';
+import { publishedPosts } from '../lib/posts';
+import { frontmatter as home } from '../copy/home.md';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = home.tagline } = Astro.props;
+const fullTitle = title === 'Max Hampshire' ? title : `${title} · Max Hampshire`;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const hasPosts = (await publishedPosts()).length > 0;
+// An item with no href shows as grey text until it has content.
+const nav = [
+  { href: '/work/', label: '/work' },
+  { href: hasPosts ? '/blog/' : undefined, label: '/blog' },
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Max Hampshire" href="/rss.xml" />
+  </head>
+  <body>
+    <Field />
+    <header class="site-header">
+      <a href="/" class="name">Max Hampshire</a>
+      <nav aria-label="Site">
+        {nav.map((item) =>
+          item.href ? (
+            <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          ) : (
+            <span class="muted" title="coming soon ;)">{item.label}</span>
+          ),
+        )}
+        <button type="button" class="fidget-toggle" popovertarget="fidget">/fidget</button>
+      </nav>
+    </header>
+
+    <div class="page">
+      <main>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import LogNote from '../components/LogNote.astro';
+import { frontmatter as log } from '../copy/log.md';
+import { fetchHistory } from '../lib/history';
+
+const entries = await fetchHistory();
+const years = [...new Set(entries.map((e) => e.date.slice(0, 4)))];
+---
+
+<Base title="Log" description={log.description}>
+  <section class="intro">
+    <h1>Log</h1>
+    <LogNote />
+  </section>
+
+  {years.map((year) => (
+    <section class="section">
+      <h2>{year}</h2>
+      <ul class="rows">
+        {entries
+          .filter((e) => e.date.startsWith(year))
+          .map((entry) => (
+            <li>
+              <a href={entry.url}>{entry.title}</a>
+              <span class="date">{entry.date.slice(5)}</span>
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</Base>

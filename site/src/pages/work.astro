@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter as work } from '../copy/work.md';
+---
+
+<Base title={work.title} description={work.description}>
+  <article>
+    <header class="intro">
+      <h1>{work.title}</h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>

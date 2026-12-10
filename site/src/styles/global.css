@@ -1,0 +1,228 @@
+@import '@fontsource/rethink-sans/400.css';
+@import '@fontsource/rethink-sans/500.css';
+@import '@fontsource/rethink-sans/600.css';
+
+:root {
+  color-scheme: light;
+  --bg: #e8e3da;
+  --ink: #1c1916;
+  --muted: #5b524a;
+  --accent: #9c4a24;
+  --rule: #b9876a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1b1715;
+    --ink: #e6ddd1;
+    --muted: #a99d90;
+    --accent: #d98a5f;
+    --rule: #5e4638;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Rethink Sans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Pages span the window. */
+.page,
+.site-header {
+  padding-left: clamp(20px, 5vw, 64px);
+  padding-right: clamp(20px, 5vw, 64px);
+}
+
+h1 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 42px;
+  line-height: 1.15;
+  letter-spacing: -2px;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-weight: 500;
+  font-size: 24px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 24px;
+}
+
+.panel:first-child {
+  padding-right: 32px;
+}
+
+/* One line down the centre divides the two panels. */
+.panel + .panel {
+  padding-left: 32px;
+  border-left: 1px solid var(--rule);
+}
+
+@media (max-width: 760px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+
+  .panel:first-child {
+    padding-right: 0;
+  }
+
+  .panel + .panel {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    margin-top: 24px;
+  }
+}
+
+.throughlines h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.throughlines h3 .muted {
+  font-weight: 400;
+}
+
+.throughlines p {
+  margin: 0;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.site-header {
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.site-header a {
+  color: var(--ink);
+}
+
+.site-header nav {
+  display: flex;
+  gap: 0 24px;
+  font-size: 24px;
+}
+
+.name,
+nav a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.intro {
+  padding: 56px 0 24px;
+}
+
+.intro p {
+  margin: 1rem 0 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.page {
+  padding-bottom: 48px;
+}
+
+.section {
+  border-top: 1px dashed var(--rule);
+  margin-top: 24px;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 4px 0;
+}
+
+.note {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.muted,
+.date {
+  color: var(--muted);
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+}
+
+.prose ul {
+  padding-left: 1rem;
+  list-style: '* ';
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.prose th,
+.prose td {
+  padding: 4px 16px 4px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.prose pre {
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+}
+
+.prose blockquote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+}

@@ -1,0 +1,8 @@
+---
+// One copy of the note that explains how the log is written. The home page and the log page both use it.
+import { Content } from '../copy/log.md';
+
+const { class: className } = Astro.props;
+---
+
+<div class={className}><Content /></div>
