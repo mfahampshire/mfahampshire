@@ -21,7 +21,7 @@ If the output fails the checks twice, the run stops and writes nothing. The site
 
 ## One repository
 
-The GitHub profile README, the log and this site are in one repository, [mfahampshire/mfahampshire](https://github.com/mfahampshire/mfahampshire). The next step is for the README and the site to read the same records, so that each text has one source.
+The GitHub profile README, the log and this site are in one repository, [mfahampshire/mfahampshire](https://github.com/mfahampshire/mfahampshire). The text at the top of the README comes from the same Markdown files as this site. When I push a change to them, a workflow writes the README again, so each text has one source.
 
 ## The background
 

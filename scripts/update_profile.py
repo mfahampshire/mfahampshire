@@ -1,6 +1,7 @@
 """Update the agent-written parts of README.md and HISTORY.md from public nymtech pull requests and OpenSpec changes.
 
 The model returns JSON only. This script does every file write, and only between the markers.
+The README text above the agent block comes from site/src/copy/readme.md and the files it includes (--render).
 """
 
 import json
@@ -34,6 +35,10 @@ DOCS_PREFIX = "https://nym.com/docs"
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
+COPY = ROOT / "site" / "src" / "copy"
+SITE_URL = "https://mfahampshire.pages.dev"
+INCLUDE_RE = re.compile(r"^<!-- include: (\S+) -->$", re.M)
+FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.S)
 HISTORY = ROOT / "HISTORY.md"
 AGENT_START = "<!-- agent:start -->"
 AGENT_END = "<!-- agent:end -->"
@@ -209,6 +214,22 @@ def split_agent_block(readme: str) -> tuple[str, str]:
     return readme[:start], readme[end + len(AGENT_END):]
 
 
+def render_template(template: str, read) -> str:
+    """Replace each include line with that copy file, without its front matter, and point root links at the site."""
+    text = INCLUDE_RE.sub(lambda m: FRONT_MATTER_RE.sub("", read(m.group(1))).strip(), template)
+    return text.replace("](/", f"]({SITE_URL}/").strip() + "\n\n"
+
+
+def render_top() -> str:
+    return render_template((COPY / "readme.md").read_text(), lambda name: (COPY / name).read_text())
+
+
+def render_readme() -> None:
+    readme = README.read_text()
+    split_agent_block(readme)
+    README.write_text(render_top() + readme[readme.find(AGENT_START):])
+
+
 def latest_entries(history: str, count: int) -> str:
     entries = history.split(ENTRIES_START, 1)[1]
     return "\n## ".join(entries.split("\n## ")[: count + 1]).strip()
@@ -364,7 +385,9 @@ def main() -> None:
         return
 
     open_prs, changes = fetch_open_prs(), fetch_open_changes()
-    before, after = split_agent_block(readme)
+    _, after = split_agent_block(readme)
+    # The weekly run also brings the top up to date, in case a copy edit has not been rendered yet.
+    before = render_top()
     messages, payload = build_messages(before.strip(), latest_entries(history, 2), new_prs, prs, open_prs, changes)
     if dry_run:
         print(json.dumps(payload, indent=1))
@@ -434,6 +457,9 @@ def self_check() -> None:
     marked = "a\n- Draft <!-- still-true: pr-open nym#1 -->\n- Planned <!-- still-true: change-absent x -->\n"
     assert stale_claims(marked, holds=lambda kind, argument: True) == []
     assert stale_claims(marked, holds=lambda kind, argument: kind != "pr-open") == ["README.md:2: no longer true: pr-open nym#1\n  - Draft"]
+    copy = {"home.md": "---\nheading: h\n---\n\nSee [work](/work/) and [x](https://x.org/).\n", "t.md": "| a |\n"}
+    rendered = render_template("top\n\n<!-- include: home.md -->\n\n<!-- include: t.md -->\n", copy.__getitem__)
+    assert rendered == f"top\n\nSee [work]({SITE_URL}/work/) and [x](https://x.org/).\n\n| a |\n\n", rendered
     print("self-check passed")
 
 
@@ -442,5 +468,7 @@ if __name__ == "__main__":
         self_check()
     elif "--check-claims" in sys.argv:
         check_claims()
+    elif "--render" in sys.argv:
+        render_readme()
     else:
         main()

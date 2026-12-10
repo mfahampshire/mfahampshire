@@ -1,0 +1,37 @@
+name: Render the README top
+
+# The README text above the agent block comes from site/src/copy/. This keeps it in step after each copy edit.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/src/copy/**"
+      - "scripts/update_profile.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# The same group as the weekly update, so that the two never push at the same time.
+concurrency: update-profile
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/update_profile.py --render
+      - name: Commit the README if it changed
+        run: |
+          if git diff --quiet; then
+            echo "The README is current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Render the README top from the site copy"
+          git push

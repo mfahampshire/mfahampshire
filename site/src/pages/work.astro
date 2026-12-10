@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Content, frontmatter as work } from '../copy/work.md';
+// The package table is its own file, because the README uses it too.
+import { Content as Packages } from '../copy/packages.md';
+import { Content as Principles } from '../copy/principles.md';
 ---
 
 <Base title={work.title} description={work.description}>
@@ -10,6 +13,8 @@ import { Content, frontmatter as work } from '../copy/work.md';
     </header>
     <div class="prose">
       <Content />
+      <Packages />
+      <Principles />
     </div>
   </article>
 </Base>

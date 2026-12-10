@@ -1,10 +1,12 @@
+<!-- Generated from site/src/copy/readme.md by scripts/update_profile.py --render. Edit the files in site/src/copy/, not this part of README.md. -->
+
 Website, writing and the full log: [mfahampshire.pages.dev](https://mfahampshire.pages.dev)
 
-I build two things at [Nym](https://nym.com), a mixnet that hides who communicates with whom: constrained knowledge bases, and SDKs that are networking abstractions over the mixnet. I am the network and developer half of DevRel there. I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations.
+I have two streams of work. One is [SDKs](https://nym.com/docs/developers) for networking abstractions, and other technical work under them. The other is [constrained knowledge bases](https://mfahampshire.pages.dev/work/): typed records, the relations between them, and checks against the code. Agents work from the records, and documentation for people is one output of them.
 
-**Knowledge bases.** I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code.
+The knowledge bases are now my main focus. They hold what I used to maintain by hand, and from them I give workshops and talks in public and make DevEx tools that help developers integrate with open-source SDKs.
 
-**SDKs.** The mixnet carries IP packets to an exit gateway, so [`smolmix`](https://nym.com/docs/developers/smolmix) runs a userspace TCP/IP stack ([smoltcp](https://docs.rs/smoltcp)) on top of it and gives a Rust application `TcpStream` and `UdpSocket` types that work with tokio. The same crate compiles to WebAssembly for the browser, where a page has no raw sockets. The [browser stack](https://nym.com/docs/developers/mix-architecture) therefore brings its own network stack: one WASM module in a Web Worker holds the mixnet client, smoltcp for TCP and UDP, and rustls for TLS, and its one connection to the outside is a WebSocket to an entry gateway. The npm packages on top give a web application replacements for `fetch` and `WebSocket` that go through the mixnet.
+I do this work at [Nym](https://nym.com). Its Mixnet hides who communicates with whom. I maintain the [docs](https://nym.com/docs) and do integrations for the Mixnet.
 
 | Language | Packages |
 |---|---|
