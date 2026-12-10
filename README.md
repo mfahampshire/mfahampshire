@@ -11,7 +11,7 @@ I build two things at [Nym](https://nym.com), a mixnet that hides who communicat
 
 ## Now
 
-An agent writes this section each day, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
+An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
 
 <!-- agent:start -->
 _An agent (claude-opus-5-5) writes this section from my pull requests and OpenSpec changes in public `nymtech` repositories. It covers the last 365 days. Last updated: 2026-12-09. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
