@@ -1,5 +1,5 @@
 ---
-heading: I used to write docs. Now I write things that write docs.
+heading: I build systems that write and check the docs.
 tagline: Developer Experience (prev. DevRel), Integrations Engineer, library-builder builder.
 links:
   - label: GitHub

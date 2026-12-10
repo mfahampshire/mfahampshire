@@ -1,3 +1,5 @@
+Website, writing and the full log: [mfahampshire.pages.dev](https://mfahampshire.pages.dev)
+
 I build two things at [Nym](https://nym.com), a mixnet that hides who communicates with whom: constrained knowledge bases, and SDKs that are networking abstractions over the mixnet. I am the network and developer half of DevRel there. I maintain the [Nym docs](https://nym.com/docs) and the SDKs, and I do integrations.
 
 **Knowledge bases.** I build constrained knowledge bases, so that agents can reason inside guardrails, and so that documentation for people can be made for each reader with no need to maintain several hand-written versions. A knowledge base here is a set of typed records, the relations between them, and checks against the code.

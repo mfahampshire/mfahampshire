@@ -4,8 +4,8 @@
 // The field dithers from the light colour to the deep colour, through a tone mixed from the two.
 // In the dark scheme, the lighter of the two colours becomes black and the other is dimmed by half.
 const presets = [
-  { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 1, speed: 0.5, strength: 1, scale: 420, fps: 30 },
   { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 1, speed: 3, strength: 1.1, scale: 340, fps: 60 },
+  { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 1, speed: 0.5, strength: 1, scale: 420, fps: 30 },
   { name: 'sea glass', pattern: 'silk', dither: 'ordered', light: '#eef2ec', deep: '#8db5a8', px: 2, speed: 0.8, strength: 1, scale: 500, fps: 30 },
 ];
 const defaults = presets[0];
@@ -62,8 +62,8 @@ const controls = [
 </div>
 
 <style is:global>
-  /* No islands: black text sits on the field, which dithers from near white to burnt orange.
-     Worst-case contrast in the light scheme, on the default deep colour: ink 6.5:1, muted 4.7:1, links 5.1:1. */
+  /* No islands: black text sits on the field.
+     Worst-case contrast in the light scheme, on the orange preset's deep colour: ink 6.5:1, muted 4.7:1, links 5.1:1. */
   :root,
   :root:root {
     color-scheme: light;
