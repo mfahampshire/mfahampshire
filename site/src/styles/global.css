@@ -35,6 +35,11 @@ body {
   line-height: 1.45;
 }
 
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
 a {
   color: var(--accent);
   text-decoration: none;

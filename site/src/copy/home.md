@@ -1,6 +1,6 @@
 ---
 heading: I used to write docs. Now I write things that write docs.
-tagline: Developer experience, developer relations, integrations, library builder builder.
+tagline: Developer Experience (prev. DevRel), Integrations Engineer, library-builder builder.
 links:
   - label: GitHub
     href: https://github.com/mfahampshire
@@ -14,6 +14,8 @@ links:
 talks: []
 ---
 
-I build [constrained knowledge bases](/work/): typed records, the relations between them, and checks against the code. Agents work from the records. Documentation for people is one output of them.
+I have two streams of work. One is [SDKs](https://nym.com/docs/developers) for networking abstractions, and other technical work under them. The other is [constrained knowledge bases](/work/): typed records, the relations between them, and checks against the code. Agents work from the records, and documentation for people is one output of them.
 
-I do this work at [Nym](https://nym.com), a mixnet that hides who communicates with whom. I maintain the [docs](https://nym.com/docs) and the [SDKs](https://nym.com/docs/developers), and I do integrations for the mixnet.
+The knowledge bases are now my main focus. They hold what I used to maintain by hand, and from them I give workshops and talks in public and make DevEx tools that help developers integrate with open-source SDKs.
+
+I do this work at [Nym](https://nym.com). Its Mixnet hides who communicates with whom. I maintain the [docs](https://nym.com/docs) and do integrations for the Mixnet.
