@@ -28,6 +28,7 @@ jobs:
       - run: python scripts/update_profile.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BLOCKED_TERMS: ${{ secrets.BLOCKED_TERMS }}
       - name: Commit or open a pull request
         run: |
           if git diff --quiet; then

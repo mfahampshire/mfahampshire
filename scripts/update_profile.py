@@ -4,6 +4,7 @@ The model returns JSON only. This script does every file write, and only between
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -25,8 +26,9 @@ OPENSPEC_REPO = "nym"
 OPENSPEC_BRANCH = "develop"
 STALE_DAYS = 90
 
-# Private repositories that public PR bodies and titles sometimes name.
-BLOCKED_TERMS = ["private-1", "private-2", "private-3", "private-4", "private-5", "private-6"]
+# Private repositories that public PR bodies and titles sometimes name. The names come from the
+# BLOCKED_TERMS secret (comma-separated), so that this public file does not list them.
+BLOCKED_TERMS = [term.strip().lower() for term in os.environ.get("BLOCKED_TERMS", "").split(",") if term.strip()]
 BANNED_PUNCTUATION = ["—", "–", " -- "]
 DOCS_PREFIX = "https://nym.com/docs"
 
@@ -348,6 +350,9 @@ def render_history(history: str, output: dict, cursor: str, today: str) -> str:
 
 
 def main() -> None:
+    # Fail closed: with no list, the private-project check would pass everything.
+    if not BLOCKED_TERMS:
+        sys.exit("BLOCKED_TERMS is not set, so the private-project check cannot run")
     dry_run = "--dry-run" in sys.argv
     readme, history = README.read_text(), HISTORY.read_text()
     cursor = read_cursor(history)
@@ -390,6 +395,8 @@ def main() -> None:
 
 
 def self_check() -> None:
+    global BLOCKED_TERMS
+    BLOCKED_TERMS = ["private-example"]
     merged = {"https://github.com/nymtech/nym/pull/1"}
     upcoming = {"https://github.com/nymtech/nym/pull/2", "https://github.com/nymtech/nym/tree/develop/openspec/changes/x"}
     prefixes = (DOCS_PREFIX, "https://github.com/nymtech/nym/")
@@ -402,7 +409,7 @@ def self_check() -> None:
         return validate(output, merged, upcoming, merged, prefixes, check_link=ok)
 
     assert errors_for() == []
-    errors = errors_for(entry_body="Done — see https://example.com and [private-1](https://example.com).")
+    errors = errors_for(entry_body="Done — see https://example.com and [private-example](https://example.com).")
     assert any("punctuation" in e for e in errors)
     assert any("private project" in e for e in errors)
     assert any("not from the inputs" in e for e in errors)
