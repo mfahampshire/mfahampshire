@@ -2,9 +2,10 @@
 // The moving dithered background, and the /fidget panel that tunes it.
 // Settings come from the URL (?px=2&speed=0.5...), then from what the viewer last chose, then from the first preset.
 // The field dithers from the light colour to the deep colour, through a tone mixed from the two.
+// In the dark scheme, the lighter of the two colours becomes black and the other is dimmed by half.
 const presets = [
-  { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 2, speed: 0.5, strength: 1, scale: 420, fps: 30 },
-  { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 2, speed: 2.5, strength: 0.8, scale: 340, fps: 30 },
+  { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 1, speed: 0.5, strength: 1, scale: 420, fps: 30 },
+  { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 1, speed: 3, strength: 1.1, scale: 340, fps: 60 },
   { name: 'sea glass', pattern: 'silk', dither: 'ordered', light: '#eef2ec', deep: '#8db5a8', px: 2, speed: 0.8, strength: 1, scale: 500, fps: 30 },
 ];
 const defaults = presets[0];
@@ -62,7 +63,7 @@ const controls = [
 
 <style is:global>
   /* No islands: black text sits on the field, which dithers from near white to burnt orange.
-     One look for both schemes. Worst-case contrast, on the default deep colour: ink 6.5:1, muted 4.7:1, links 5.1:1. */
+     Worst-case contrast in the light scheme, on the default deep colour: ink 6.5:1, muted 4.7:1, links 5.1:1. */
   :root,
   :root:root {
     color-scheme: light;
@@ -72,6 +73,23 @@ const controls = [
     --accent: #4a1803;
     --rule: #b9876a;
     --feather: 24px;
+  }
+
+  /* Dark: light grey text on a field where black takes the place of the lighter colour. */
+  @media (prefers-color-scheme: dark) {
+    :root,
+    :root:root {
+      color-scheme: dark;
+      --bg: #000000;
+      --ink: #ededed;
+      --muted: #d0d0d0;
+      --accent: #f3d6c2;
+      --rule: #8a6a58;
+    }
+
+    .fidget select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23ededed'/%3E%3C/svg%3E");
+    }
   }
 
   /* On the field, colour alone does not mark a link, so links get an underline. */
@@ -453,6 +471,9 @@ const controls = [
   const pack = ([r, g, b]: number[]) => (255 << 24) | (b << 16) | (g << 8) | r;
   // 0.625 is the weight that best matches the earlier hand-picked middle tone, #e3b08c.
   const middle = (a: number[], b: number[]) => a.map((v, i) => Math.round(v + (b[i] - v) * 0.625));
+  // Rec. 709 weights on the raw channels. Good enough to pick the lighter of two colours.
+  const luminance = ([r, g, b]: number[]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 
   // The patterns are smooth, so they are sampled on a coarse grid and interpolated per pixel.
   const step = 8;
@@ -473,8 +494,14 @@ const controls = [
     coarse = new Float32Array(columns * rows);
     image = context.createImageData(width, height);
     pixels = new Uint32Array(image.data.buffer);
-    const light = rgb(choice.light);
-    const deep = rgb(choice.deep);
+    let light = rgb(choice.light);
+    let deep = rgb(choice.deep);
+    // In the dark scheme the other colour is dimmed by half too, so light text keeps at least 6:1 on it.
+    if (darkScheme.matches) {
+      const dim = (c: number[]) => c.map((v) => Math.round(v / 2));
+      if (luminance(light) >= luminance(deep)) [light, deep] = [[0, 0, 0], dim(deep)];
+      else [light, deep] = [dim(light), [0, 0, 0]];
+    }
     palette = [light, middle(light, deep), deep].map(pack);
   };
 
@@ -544,6 +571,7 @@ const controls = [
     save();
   });
   addEventListener('resize', update);
+  darkScheme.addEventListener('change', update);
   update();
 
   // Time accumulates, so a change of speed does not make the field jump. The step is capped for a tab that was hidden.
