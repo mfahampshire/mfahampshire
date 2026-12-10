@@ -18,7 +18,7 @@ AUTHOR = "mfahampshire"
 OWNER = "nymtech"
 # Rolling window: the model input, "Current work by area" and the PR table cover the last WINDOW_DAYS days.
 # HISTORY.md is not windowed. The script only adds entries to it.
-WINDOW_DAYS = 180
+WINDOW_DAYS = 365
 SINCE = (date.today() - timedelta(days=WINDOW_DAYS)).isoformat()
 MODEL = "claude-opus-5-5"
 OPENSPEC_REPO = "nym"
