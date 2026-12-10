@@ -7,17 +7,17 @@ I build this site the way I build knowledge bases: the text lives in typed recor
 
 ## Records
 
-Each piece of text on the site is a Markdown file in `site/src/copy/`. Each throughline on the home page is one file. A schema checks its fields when the site builds, so a missing title or a malformed link stops the build.
+The prose on the site is in Markdown files in `site/src/copy/`. Each throughline on the home page is one file. A schema checks its fields when the site builds, so a missing title or a malformed `href` stops the build.
 
 ## The log
 
-Each Monday at 06:00 UTC, a GitHub workflow collects the pull requests that I merged in public `nymtech` repositories since the last entry. A model (Claude Opus 5.5) writes the entry. Then a script checks the output before it writes `HISTORY.md`:
+Each Monday at 06:00 UTC, a GitHub workflow collects my pull requests that were merged in public `nymtech` repositories since the last entry. If there are none, the run stops. If there are some, a model writes the entry (Claude Opus 5.5, or the API's fallback model if Opus declines). Then a script checks the output before it writes `HISTORY.md`:
 
-- A link to a pull request must be one of those merged pull requests.
-- Any other link must come from the inputs, and it must return 200 with no redirect.
-- The text must not name a private project.
+- A link to a pull request must be one of my merged pull requests from the last year.
+- Any other link must be a nym.com/docs page or a page in one of those repositories, and it must return 200 with no redirect.
+- The text must not contain a name from a list of private projects.
 
-If the output fails the checks twice, the run stops and writes nothing. The site reads `HISTORY.md` when it builds.
+If the output fails the checks twice, the run stops and writes nothing. The site fetches `HISTORY.md` from GitHub when it builds.
 
 ## One repository
 

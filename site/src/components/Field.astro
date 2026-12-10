@@ -4,7 +4,7 @@
 // The field dithers from the light colour to the deep colour, through a tone mixed from the two.
 const presets = [
   { name: 'orange', pattern: 'clouds', dither: 'grain', light: '#f6f1ea', deep: '#cd8758', px: 2, speed: 0.5, strength: 1, scale: 420, fps: 30 },
-  { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 1, speed: 2.5, strength: 0.8, scale: 340, fps: 60 },
+  { name: 'lilac', pattern: 'smoke', dither: 'grain', light: '#dc8add', deep: '#c0bfbc', px: 2, speed: 2.5, strength: 0.8, scale: 340, fps: 30 },
   { name: 'sea glass', pattern: 'silk', dither: 'ordered', light: '#eef2ec', deep: '#8db5a8', px: 2, speed: 0.8, strength: 1, scale: 500, fps: 30 },
 ];
 const defaults = presets[0];
@@ -21,7 +21,7 @@ const controls = [
 
 <canvas class="field" aria-hidden="true"></canvas>
 
-<div id="fidget" popover>
+<div id="fidget" class="menu" popover>
   <form class="fidget">
     <label class="row">
       <span>pattern</span>
@@ -70,6 +70,7 @@ const controls = [
     --ink: #111111;
     --muted: #3a2a20;
     --accent: #4a1803;
+    --rule: #b9876a;
     --feather: 24px;
   }
 
@@ -109,7 +110,7 @@ const controls = [
 
   /* The top bar is two islands: the name on the left and the nav on the right. */
   .site-header {
-    padding-top: 32px;
+    padding-top: 20px;
     align-items: center;
   }
 
@@ -120,60 +121,34 @@ const controls = [
   .intro,
   .prose,
   .section {
-    margin-top: calc(var(--feather) * 2);
-    padding: 4px 28px 24px;
+    margin-top: var(--feather);
+    padding: 4px 28px 12px;
     border: 0;
   }
 
   .intro {
-    padding-top: 28px;
+    padding-top: 8px;
   }
 
   .panels {
     gap: calc(var(--feather) * 2);
-    margin-top: calc(var(--feather) * 2);
+    margin-top: var(--feather);
   }
 
   .panel.panel {
-    padding: 4px 28px 24px;
+    padding: 4px 28px 12px;
     border: 0;
   }
 
   .page {
-    padding-bottom: calc(var(--feather) * 2);
+    padding-bottom: var(--feather);
   }
 
-  .fidget-toggle {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  #fidget {
-    inset: 84px clamp(20px, 5vw, 64px) auto auto;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    overflow: visible;
-    color: var(--ink);
-  }
-
-  /* Frosted glass: the blur turns the grain under the panel into a smooth tint. */
   .fidget {
     display: grid;
     gap: 8px;
-    width: 272px;
-    padding: 14px 16px 12px;
+    width: 240px;
     font-size: 13px;
-    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--bg) 72%, transparent);
-    backdrop-filter: blur(16px) saturate(1.3);
-    box-shadow: 0 12px 40px -16px color-mix(in srgb, var(--ink) 45%, transparent);
   }
 
   .fidget .row {
@@ -334,29 +309,6 @@ const controls = [
   .fidget .presets button {
     font-size: 18px;
     line-height: 1;
-  }
-
-  /* The panel fades in and drops a few pixels when it opens. */
-  @media (prefers-reduced-motion: no-preference) {
-    #fidget {
-      transition:
-        opacity 0.18s,
-        translate 0.18s,
-        display 0.18s allow-discrete,
-        overlay 0.18s allow-discrete;
-    }
-
-    #fidget:not(:popover-open) {
-      opacity: 0;
-      translate: 0 -6px;
-    }
-
-    @starting-style {
-      #fidget:popover-open {
-        opacity: 0;
-        translate: 0 -6px;
-      }
-    }
   }
 </style>
 

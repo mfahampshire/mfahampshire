@@ -19,7 +19,6 @@ const throughlines = await Promise.all(
   <h1>{home.heading}</h1>
   <Intro />
   <p class="muted">{home.tagline}</p>
-  <p class="links">{home.links.map((link: { label: string; href: string }) => <a href={link.href}>{link.label}</a>)}</p>
 </section>
 
 <div class="panels">

@@ -15,6 +15,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 const hasPosts = (await publishedPosts()).length > 0;
 // An item with no href shows as grey text until it has content.
 const nav = [
+  { href: '/', label: '/home' },
   { href: '/work/', label: '/work' },
   { href: hasPosts ? '/blog/' : undefined, label: '/blog' },
   { href: '/colophon/', label: '/colophon' },
@@ -37,14 +38,18 @@ const nav = [
       <nav aria-label="Site">
         {nav.map((item) =>
           item.href ? (
-            <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={(item.href === '/' ? path === '/' : path.startsWith(item.href)) ? 'page' : undefined}>{item.label}</a>
           ) : (
             <span class="muted" title="coming soon ;)">{item.label}</span>
           ),
         )}
-        <button type="button" class="fidget-toggle" popovertarget="fidget">/fidget</button>
+        <button type="button" class="menu-toggle" popovertarget="fidget">/fidget</button>
+        <button type="button" class="menu-toggle" popovertarget="links">/links</button>
       </nav>
     </header>
+    <div id="links" class="menu links-menu" popover>
+      {home.links.map((link: { label: string; href: string }) => <a href={link.href}>{link.label}</a>)}
+    </div>
 
     <div class="page">
       <main>
