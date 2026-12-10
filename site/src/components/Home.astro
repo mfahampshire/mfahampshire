@@ -2,10 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import LogNote from './LogNote.astro';
 import { Content as Intro, frontmatter as home } from '../copy/home.md';
-import { fetchHistory } from '../lib/history';
+import { readHistory } from '../lib/history';
 import { isoDate, publishedPosts } from '../lib/posts';
 
-const latestLog = (await fetchHistory()).slice(0, 10);
+const latestLog = readHistory().slice(0, 10);
 const posts = (await publishedPosts()).slice(0, 5);
 const talks: { title: string; where: string; url: string }[] = home.talks;
 const throughlines = await Promise.all(

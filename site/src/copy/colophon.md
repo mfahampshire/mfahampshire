@@ -17,7 +17,7 @@ Each Monday at 06:00 UTC, a GitHub workflow collects my pull requests that were 
 - Any other link must be a nym.com/docs page or a page in one of those repositories, and it must return 200 with no redirect.
 - The text must not contain a name from a list of private projects.
 
-If the output fails the checks twice, the run stops and writes nothing. The site fetches `HISTORY.md` from GitHub when it builds.
+If the output fails the checks twice, the run stops and writes nothing. The site reads `HISTORY.md` from the same repository when it builds, so each push to `main` deploys the newest entry.
 
 ## One repository
 

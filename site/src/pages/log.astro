@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro';
 import LogNote from '../components/LogNote.astro';
 import { frontmatter as log } from '../copy/log.md';
-import { fetchHistory } from '../lib/history';
+import { readHistory } from '../lib/history';
 
-const entries = await fetchHistory();
+const entries = readHistory();
 const years = [...new Set(entries.map((e) => e.date.slice(0, 4)))];
 ---
 
