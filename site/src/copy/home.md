@@ -1,5 +1,5 @@
 ---
-heading: I build systems that write and check the docs.
+heading: I build systems that write verify docs & SDKs.
 tagline: Developer Experience (prev. DevRel), Integrations Engineer, library-builder builder.
 links:
   - label: GitHub
@@ -18,4 +18,4 @@ I have two streams of work. One is [SDKs](https://nym.com/docs/developers) for n
 
 The knowledge bases are now my main focus. They hold what I used to maintain by hand, and from them I give workshops and talks in public and make DevEx tools that help developers integrate with open-source SDKs.
 
-I do this work at [Nym](https://nym.com). Its Mixnet hides who communicates with whom. I maintain the [docs](https://nym.com/docs) and do integrations for the Mixnet.
+I do this work at [Nym](https://nym.com). Its Mixnet hides who communicates with whom. I maintain the [docs](https://nym.com/docs) and do integrations for third-party applications that want to gain from Mixnet's privacy properties.
