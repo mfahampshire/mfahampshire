@@ -496,6 +496,9 @@ const controls = [
     pixels = new Uint32Array(image.data.buffer);
     let light = rgb(choice.light);
     let deep = rgb(choice.deep);
+    // Text selection takes the more colourful of the two, so a grey in the pair does not win.
+    const chroma = (c: number[]) => Math.max(...c) - Math.min(...c);
+    document.documentElement.style.setProperty('--field-tint', chroma(light) > chroma(deep) ? choice.light : choice.deep);
     // In the dark scheme the other colour is dimmed by half too, so light text keeps at least 6:1 on it.
     if (darkScheme.matches) {
       const dim = (c: number[]) => c.map((v) => Math.round(v / 2));

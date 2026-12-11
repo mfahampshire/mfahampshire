@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Content, frontmatter as work } from '../copy/work.md';
+import { Content as KnowledgeBase } from '../copy/work/knowledge-base.md';
+import { Content as Sdks } from '../copy/work/sdks.md';
 ---
 
 <Base title={work.title} description={work.description}>
@@ -10,6 +12,22 @@ import { Content, frontmatter as work } from '../copy/work.md';
     </header>
     <div class="prose">
       <Content />
+      <div class="sections">
+        <details name="work" open>
+          <summary>
+            <h2>A knowledge base with checks</h2>
+            <span class="muted">docs • retrieval • MCP • CI</span>
+          </summary>
+          <KnowledgeBase />
+        </details>
+        <details name="work">
+          <summary>
+            <h2>SDKs</h2>
+            <span class="muted">Rust • Rust to WASM • TypeScript</span>
+          </summary>
+          <Sdks />
+        </details>
+      </div>
     </div>
   </article>
 </Base>

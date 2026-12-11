@@ -10,8 +10,6 @@ I do this work at [Nym](https://nym.com). Its Mixnet hides who communicates with
 
 ## Now
 
-An agent writes this section each week, and a script checks the text before it writes the file: it rejects any pull request link that is not one of my merged public pull requests.
-
 <!-- agent:start -->
 _An agent writes this section from my pull requests in public repositories and from OpenSpec changes in `nymtech/nym`. It covers the last 365 days. Last updated: 2026-12-09. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 

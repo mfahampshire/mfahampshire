@@ -1,5 +1,5 @@
 ---
-heading: I build systems that write verify docs & SDKs.
+heading: I build systems that write & verify docs & SDKs.
 tagline: Developer Experience (prev. DevRel), Integrations Engineer, library-builder builder.
 links:
   - label: GitHub
