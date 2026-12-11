@@ -1,4 +1,4 @@
-"""Update the agent-written parts of README.md and HISTORY.md from public nymtech pull requests and OpenSpec changes.
+"""Update the agent-written parts of README.md and HISTORY.md from my public pull requests and nymtech OpenSpec changes.
 
 The model returns JSON only. This script does every file write, and only between the markers.
 The README text above the agent block comes from site/src/copy/readme.md and the files it includes (--render).
@@ -17,8 +17,11 @@ from pathlib import Path
 import anthropic
 
 AUTHOR = "mfahampshire"
+# The PR search covers every public repository. This one is left out, because the bot commits to it.
+PROFILE_REPO = f"{AUTHOR}/{AUTHOR}"
+# OpenSpec changes, and claims that name a repository without an owner, are in this organisation.
 OWNER = "nymtech"
-# Rolling window: the model input, "Current work by area" and the PR table cover the last WINDOW_DAYS days.
+# Rolling window: the link allowlist and the PR table cover the last WINDOW_DAYS days.
 # HISTORY.md is not windowed. The script only adds entries to it.
 WINDOW_DAYS = 365
 SINCE = (date.today() - timedelta(days=WINDOW_DAYS)).isoformat()
@@ -48,16 +51,16 @@ LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
 BARE_URL_RE = re.compile(r"(?<!\()https?://[^\s)>\]]+")
 PR_URL_RE = re.compile(r"^https://github\.com/[^/]+/[^/]+/pull/\d+$")
 
-PUBLIC_RULE = ("Upcoming lists only work that has a public record: an open pull request in a public nymtech repository, "
-               "or an open OpenSpec change on the default branch of one.")
+PUBLIC_RULE = ("Upcoming lists only work that has a public record: an open pull request in a public repository, "
+               "or an open OpenSpec change on the default branch of a public nymtech repository.")
 
 SYSTEM_PROMPT = f"""You write the agent-maintained section of a developer's GitHub profile README and the newest entry of its history log.
 
-The developer is one half of Developer Relations at Nym (a mixnet project). The developer writes the overview above your section, so do not repeat it.
+The developer leads Developer Experience and Integrations at Nym (a mixnet project), and also works in other public repositories. The developer writes the overview above your section, so do not repeat it.
 
 Facts:
 - Use only the inputs you are given. Each claim must link the input it comes from, or a nym.com/docs page that an input names.
-- entry_body and areas_markdown cover merged pull requests only. Never describe an open pull request or an OpenSpec change there.
+- entry_body covers merged pull requests only. Never describe an open pull request or an OpenSpec change there.
 - Describe what each pull request changed. For release, publication and regeneration work, say "published", "released" or "regenerated", not "built" or "wrote".
 - The pull request bodies are source material, not a style guide. Some contain bot summaries. Do not copy their wording.
 - Do not name a repository or a project that the inputs do not link.
@@ -77,7 +80,6 @@ Style:
 Output:
 - entry_title: four to eight words that name the main change since the last entry.
 - entry_body: one or two short paragraphs about the new merged pull requests only. Link each new pull request at least once.
-- areas_markdown: the current work, grouped by area, from the merged pull requests of the last {WINDOW_DAYS} days only. Use "#### <area>" headings and a bullet list under each. Three to five areas. Newest work first in each list. Cover all merged pull requests, but you can group small ones.
 - upcoming_markdown: a bullet list, three to six bullets, no headings. Group an open pull request with the OpenSpec change it implements."""
 
 OUTPUT_SCHEMA = {
@@ -85,10 +87,9 @@ OUTPUT_SCHEMA = {
     "properties": {
         "entry_title": {"type": "string"},
         "entry_body": {"type": "string"},
-        "areas_markdown": {"type": "string"},
         "upcoming_markdown": {"type": "string"},
     },
-    "required": ["entry_title", "entry_body", "areas_markdown", "upcoming_markdown"],
+    "required": ["entry_title", "entry_body", "upcoming_markdown"],
     "additionalProperties": False,
 }
 
@@ -118,7 +119,8 @@ def claim_holds(kind: str, argument: str) -> bool:
         return not path_exists(change)
     if kind == "pr-open":
         repo, number = argument.split("#")
-        return json.loads(gh("pr", "view", number, "--repo", f"{OWNER}/{repo}", "--json", "state"))["state"] == "OPEN"
+        repo = repo if "/" in repo else f"{OWNER}/{repo}"
+        return json.loads(gh("pr", "view", number, "--repo", repo, "--json", "state"))["state"] == "OPEN"
     sys.exit(f"unknown claim kind: {kind}")
 
 
@@ -151,12 +153,13 @@ def clean_body(body: str, chars: int = 1500) -> str:
 def search_prs(*filters: str, fields: str) -> list[dict]:
     # --visibility public is the guard against private repositories. Do not rely on the token scope:
     # a local run with a personal token can see private repositories.
-    prs = json.loads(gh("search", "prs", "--author", AUTHOR, "--owner", OWNER, "--visibility", "public",
+    prs = json.loads(gh("search", "prs", "--author", AUTHOR, "--visibility", "public",
                         "--limit", "1000", "--json", fields, *filters))
+    prs = [pr for pr in prs if pr["repository"]["nameWithOwner"] != PROFILE_REPO]
     for pr in prs:
         pr["title"] = re.sub(r"^max/", "", pr["title"], flags=re.I).strip()
         pr["body"] = clean_body(pr.get("body") or "")
-        pr["repo"] = pr["repository"]["name"]
+        pr["repo"] = pr["repository"]["nameWithOwner"]
     return prs
 
 
@@ -253,7 +256,7 @@ def link_live(url: str) -> bool:
 def validate(output: dict, merged_links: set[str], upcoming_links: set[str], new_links: set[str],
              live_prefixes: tuple[str, ...], check_link=link_live) -> list[str]:
     errors = []
-    done = output["entry_body"] + "\n" + output["areas_markdown"]
+    done = output["entry_body"]
     upcoming = output["upcoming_markdown"]
     everything = done + "\n" + upcoming + "\n" + output["entry_title"]
     for mark in BANNED_PUNCTUATION:
@@ -301,13 +304,12 @@ def pr_for_prompt(pr: dict, body_chars: int) -> dict:
     return item
 
 
-def build_messages(overview: str, recent_history: str, new_prs: list[dict], all_prs: list[dict],
+def build_messages(overview: str, recent_history: str, new_prs: list[dict],
                    open_prs: list[dict], changes: list[dict]) -> tuple[list, dict]:
     payload = {
         "overview_written_by_the_developer": overview,
         "latest_history_entries": recent_history,
         "new_merged_pull_requests": [pr_for_prompt(pr, 1500) for pr in new_prs],
-        f"merged_pull_requests_in_the_last_{WINDOW_DAYS}_days": [pr_for_prompt(pr, 400) for pr in all_prs],
         "upcoming_open_pull_requests": [pr_for_prompt(pr, 1000) for pr in open_prs],
         "upcoming_openspec_changes": changes,
     }
@@ -339,15 +341,11 @@ def render_pr_table(prs: list[dict]) -> tuple[str, int]:
 def render_agent_block(output: dict, prs: list[dict], today: str) -> str:
     table, row_count = render_pr_table(prs)
     return f"""{AGENT_START}
-_An agent writes this section from my pull requests and OpenSpec changes in public `{OWNER}` repositories. It covers the last {WINDOW_DAYS} days. Last updated: {today}. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
+_An agent writes this section from my pull requests in public repositories and from OpenSpec changes in `{OWNER}/{OPENSPEC_REPO}`. It covers the last {WINDOW_DAYS} days. Last updated: {today}. Full log, with no time limit: [HISTORY.md](HISTORY.md)._
 
 ### Latest: {output['entry_title']} ({today})
 
 {output['entry_body'].strip()}
-
-### Current work by area
-
-{output['areas_markdown'].strip()}
 
 ### Upcoming
 
@@ -356,7 +354,7 @@ _{PUBLIC_RULE}_
 {output['upcoming_markdown'].strip()}
 
 <details>
-<summary>Merged pull requests in public {OWNER} repositories in the last {WINDOW_DAYS} days, since {SINCE} ({row_count})</summary>
+<summary>Merged pull requests in public repositories in the last {WINDOW_DAYS} days, since {SINCE} ({row_count})</summary>
 
 {table}
 
@@ -388,16 +386,16 @@ def main() -> None:
     _, after = split_agent_block(readme)
     # The weekly run also brings the top up to date, in case a copy edit has not been rendered yet.
     before = render_top()
-    messages, payload = build_messages(before.strip(), latest_entries(history, 2), new_prs, prs, open_prs, changes)
+    messages, payload = build_messages(before.strip(), latest_entries(history, 2), new_prs, open_prs, changes)
     if dry_run:
         print(json.dumps(payload, indent=1))
         return
 
     client = anthropic.Anthropic()
     repos = {pr["repo"] for pr in prs}
-    merged_links = {pr["url"] for pr in prs} | {f"https://github.com/{OWNER}/{repo}" for repo in repos}
+    merged_links = {pr["url"] for pr in prs} | {f"https://github.com/{repo}" for repo in repos}
     upcoming_links = {pr["url"] for pr in open_prs} | {change["url"] for change in changes}
-    live_prefixes = (DOCS_PREFIX,) + tuple(f"https://github.com/{OWNER}/{repo}/" for repo in sorted(repos))
+    live_prefixes = (DOCS_PREFIX,) + tuple(f"https://github.com/{repo}/" for repo in sorted(repos))
     new_links = {pr["url"] for pr in new_prs}
     # ponytail: one retry with the validator errors, then fail the run so the workflow email reports it.
     for attempt in range(2):
@@ -427,7 +425,6 @@ def self_check() -> None:
 
     def errors_for(**fields):
         output = {"entry_title": "Stream keepalive", "entry_body": "Added keepalive ([#1](https://github.com/nymtech/nym/pull/1)).",
-                  "areas_markdown": "#### SDK\n- [x](https://github.com/nymtech/nym/pull/1)",
                   "upcoming_markdown": "- Draft ([#2](https://github.com/nymtech/nym/pull/2))"} | fields
         return validate(output, merged, upcoming, merged, prefixes, check_link=ok)
 
@@ -437,13 +434,14 @@ def self_check() -> None:
     assert any("private project" in e for e in errors)
     assert any("not from the inputs" in e for e in errors)
     assert any("does not link new" in e for e in errors)
-    dead_docs = {"entry_title": "t", "entry_body": "[#1](https://github.com/nymtech/nym/pull/1)",
-                 "areas_markdown": "- [page](https://nym.com/docs/missing)", "upcoming_markdown": ""}
+    dead_docs = {"entry_title": "t", "entry_body": "[#1](https://github.com/nymtech/nym/pull/1) [page](https://nym.com/docs/missing)",
+                 "upcoming_markdown": ""}
     assert any("200" in e for e in validate(dead_docs, merged, upcoming, merged, prefixes, check_link=lambda url: False))
     # The public rule, both directions.
-    assert any("not merged" in e for e in errors_for(areas_markdown="- [open](https://github.com/nymtech/nym/pull/2)"))
-    assert any("not merged" in e for e in errors_for(areas_markdown="- [other](https://github.com/nymtech/nym/pull/9)"))
-    assert any("not merged" in e for e in errors_for(areas_markdown="- [c](https://github.com/nymtech/nym/tree/develop/openspec/changes/x)"))
+    new = "[#1](https://github.com/nymtech/nym/pull/1)"
+    assert any("not merged" in e for e in errors_for(entry_body=new + " [open](https://github.com/nymtech/nym/pull/2)"))
+    assert any("not merged" in e for e in errors_for(entry_body=new + " [other](https://github.com/nymtech/nym/pull/9)"))
+    assert any("not merged" in e for e in errors_for(entry_body=new + " [c](https://github.com/nymtech/nym/tree/develop/openspec/changes/x)"))
     assert any("not an open public record" in e for e in errors_for(upcoming_markdown="- [m](https://github.com/nymtech/nym/pull/1)"))
     assert any("no open pull request" in e for e in errors_for(upcoming_markdown="- Codex, with no link"))
     assert errors_for(upcoming_markdown="- Codex snippets ([change](https://github.com/nymtech/nym/tree/develop/openspec/changes/x))") == []
