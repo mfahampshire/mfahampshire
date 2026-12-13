@@ -42,9 +42,13 @@ COPY = ROOT / "site" / "src" / "copy"
 SITE_URL = "https://mfahampshire.pages.dev"
 INCLUDE_RE = re.compile(r"^<!-- include: (\S+) -->$", re.M)
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.S)
-# Links in the copy: Markdown links in the text, and href values in the front matter.
-COPY_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)|^\s*href: (https?://\S+)", re.M)
+# Links in the copy: Markdown links in the text (with an optional title, and one level of parentheses
+# in the URL), and href values in the front matter (in a list item, or in quotes).
+COPY_URL_RE = re.compile(r"\]\((https?://(?:[^()\s]|\([^()\s]*\))+)(?:\s+\"[^\"]*\")?\)"
+                         r"|^[\s-]*href: [\"']?(https?://[^\s\"']+)", re.M)
 FRESHNESS_TITLE = "Freshness check"
+# The freshness check reports a public repo that had a push in this many days and that the copy does not link.
+FRESH_DAYS = 30
 HISTORY = ROOT / "HISTORY.md"
 AGENT_START = "<!-- agent:start -->"
 AGENT_END = "<!-- agent:end -->"
@@ -98,7 +102,8 @@ OUTPUT_SCHEMA = {
 
 
 def gh(*args: str) -> str:
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    # stderr goes to the log, so a failed call shows why it failed.
+    return subprocess.run(["gh", *args], check=True, stdout=subprocess.PIPE, text=True).stdout
 
 
 # A hand-written claim that can go out of date carries a comment: <!-- still-true: KIND ARGUMENT -->.
@@ -127,7 +132,7 @@ def claim_holds(kind: str, argument: str) -> bool:
     sys.exit(f"unknown claim kind: {kind}")
 
 
-def stale_claims(text: str, name: str = "README.md", holds=claim_holds) -> list[str]:
+def stale_claims(text: str, name: str, holds=claim_holds) -> list[str]:
     stale = []
     for number, line in enumerate(text.splitlines(), start=1):
         for kind, argument in CLAIM_RE.findall(line):
@@ -138,17 +143,6 @@ def stale_claims(text: str, name: str = "README.md", holds=claim_holds) -> list[
 
 def copy_files() -> list[Path]:
     return sorted(COPY.rglob("*.md"))
-
-
-def copy_claims() -> list[str]:
-    return [line for path in copy_files() for line in stale_claims(path.read_text(), str(path.relative_to(ROOT)))]
-
-
-def check_claims() -> None:
-    stale = copy_claims()
-    if stale:
-        sys.exit("\n".join(stale))
-    print(f"{sum(len(CLAIM_RE.findall(p.read_text())) for p in copy_files())} hand-written claims checked, all still true.")
 
 
 def clean_body(body: str, chars: int = 1500) -> str:
@@ -202,8 +196,8 @@ def fetch_open_changes() -> list[dict]:
         try:
             done, open_ = count_tasks(gh(*raw, f"{repo}/contents/{path}/tasks.md?ref={OPENSPEC_BRANCH}"))
             proposal = gh(*raw, f"{repo}/contents/{path}/proposal.md?ref={OPENSPEC_BRANCH}")
-        except subprocess.CalledProcessError as error:
-            print(f"skipping OpenSpec change {name}: {error.stderr.strip()}", file=sys.stderr)
+        except subprocess.CalledProcessError:
+            print(f"skipping OpenSpec change {name}: the gh error is above", file=sys.stderr)
             continue
         if open_ == 0:
             continue
@@ -274,46 +268,50 @@ def link_ok(url: str) -> bool:
             url = registry.format(match.group(1))
     # crates.io answers 404 to a request that does not ask for HTML.
     headers = {"User-Agent": "Mozilla/5.0 (profile freshness check)", "Accept": "text/html,*/*"}
+    # Some servers answer HEAD with an error but serve GET, so a link fails only when GET fails too.
+    # OSError covers HTTPError, URLError, timeouts and dropped connections.
     for method in ("HEAD", "GET"):
         request = urllib.request.Request(url, method=method, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=15) as response:
-                return response.status < 400
-        except urllib.error.HTTPError as error:
-            # Some sites refuse HEAD, so try GET before giving up.
-            if method == "HEAD" and error.code in (403, 405):
-                continue
-            return False
-        except (urllib.error.URLError, TimeoutError):
-            return False
+                if response.status < 400:
+                    return True
+        except OSError:
+            pass
     return False
 
 
-def last_copy_edit() -> str:
-    commits = json.loads(gh("api", f"repos/{PROFILE_REPO}/commits?path=site/src/copy&per_page=1"))
-    return commits[0]["commit"]["committer"]["date"]
-
-
-def unmentioned_repos(copy_text: str, since: str) -> list[str]:
-    """My public repos, not forks, that had a push after the last copy edit and that the copy does not link."""
-    repos = json.loads(gh("api", f"users/{AUTHOR}/repos?type=owner&per_page=100"))
+def unmentioned_repos(copy_text: str) -> list[str]:
+    """My public repos, not forks, that had a push in the last FRESH_DAYS days and that the copy does not link."""
+    since = (date.today() - timedelta(days=FRESH_DAYS)).isoformat()
+    # ponytail: one page of 100, newest push first, so a cut drops only repos with old pushes.
+    repos = json.loads(gh("api", f"users/{AUTHOR}/repos?type=owner&sort=pushed&direction=desc&per_page=100"))
     return [f"`{r['full_name']}` (last push {r['pushed_at'][:10]})" for r in repos
             if not (r["fork"] or r["private"] or r["archived"]) and r["full_name"] != PROFILE_REPO
-            and r["pushed_at"] > since and f"github.com/{r['full_name']}".lower() not in copy_text.lower()]
+            and r["pushed_at"] > since
+            and not re.search(rf"github\.com/{re.escape(r['full_name'])}(?![\w.-])", copy_text, re.I)]
 
 
-def freshness_report(check=link_ok) -> str:
+def copy_urls(text: str) -> list[str]:
+    return [url for match in COPY_URL_RE.findall(text) for url in match if url]
+
+
+def freshness_report() -> str:
     texts = {str(path.relative_to(ROOT)): path.read_text() for path in copy_files()}
     sections = []
-    repos = unmentioned_repos("\n".join(texts.values()), last_copy_edit())
+    repos = unmentioned_repos("\n".join(texts.values()))
     if repos:
         sections.append("## Public repos the copy does not mention\n\n" + "\n".join(f"- {r}" for r in repos))
-    claims = copy_claims()
+    claims = [line for name, text in texts.items() for line in stale_claims(text, name)]
     if claims:
         sections.append("## Claims that are no longer true\n\n" + "\n".join(f"- {c}" for c in claims))
-    links = {url for text in texts.values() for match in COPY_URL_RE.findall(text) for url in match if url}
-    dead = [f"- {url} ({', '.join(name for name, text in texts.items() if url in text)})"
-            for url in sorted(links) if not check(url)]
+    files = {}
+    for name, text in texts.items():
+        for url in copy_urls(text):
+            files.setdefault(url, set()).add(name)
+    failed = [url for url in sorted(files) if not link_ok(url)]
+    # Test each failure once more at the end, so that a short network drop does not open the issue.
+    dead = [f"- {url} ({', '.join(sorted(files[url]))})" for url in failed if not link_ok(url)]
     if dead:
         sections.append("## Links that fail\n\n" + "\n".join(dead))
     return "\n\n".join(sections)
@@ -537,10 +535,12 @@ def self_check() -> None:
     assert updated.index("## 2026-02-02: Stream keepalive") < updated.index("## 2026-01-01: Old")
     assert latest_entries(updated, 1).startswith("## 2026-02-02")
     marked = "a\n- Draft <!-- still-true: pr-open nym#1 -->\n- Planned <!-- still-true: change-absent x -->\n"
-    assert stale_claims(marked, holds=lambda kind, argument: True) == []
-    assert stale_claims(marked, holds=lambda kind, argument: kind != "pr-open") == ["README.md:2: no longer true: pr-open nym#1\n  - Draft"]
-    texts = "[a](https://a.org/) and [b](https://b.org/x)\n  - label: X\n    href: https://c.org\nmailto:x@y.z"
-    assert {u for m in COPY_URL_RE.findall(texts) for u in m if u} == {"https://a.org/", "https://b.org/x", "https://c.org"}
+    assert stale_claims(marked, "x.md", holds=lambda kind, argument: True) == []
+    assert stale_claims(marked, "x.md", holds=lambda kind, argument: kind != "pr-open") == ["x.md:2: no longer true: pr-open nym#1\n  - Draft"]
+    texts = ('[a](https://a.org/) and [b](https://b.org/x "B") and [w](https://w.org/Foo_(bar))\n'
+             '  - label: X\n    href: https://c.org\n- href: "https://d.org"\nmailto:x@y.z')
+    assert set(copy_urls(texts)) == {"https://a.org/", "https://b.org/x", "https://w.org/Foo_(bar)",
+                                     "https://c.org", "https://d.org"}, copy_urls(texts)
     copy = {"home.md": "---\nheading: h\n---\n\nSee [work](/work/) and [x](https://x.org/).\n", "t.md": "| a |\n"}
     rendered = render_template("top\n\n<!-- include: home.md -->\n\n<!-- include: t.md -->\n", copy.__getitem__)
     assert rendered == f"top\n\nSee [work]({SITE_URL}/work/) and [x](https://x.org/).\n\n| a |\n\n", rendered
@@ -550,8 +550,6 @@ def self_check() -> None:
 if __name__ == "__main__":
     if "--self-check" in sys.argv:
         self_check()
-    elif "--check-claims" in sys.argv:
-        check_claims()
     elif "--render" in sys.argv:
         render_readme()
     elif "--freshness" in sys.argv:

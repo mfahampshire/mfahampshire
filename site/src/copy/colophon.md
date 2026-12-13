@@ -21,7 +21,7 @@ If the output fails the checks twice, the run stops and writes nothing. The site
 
 ## One repository
 
-The GitHub profile README, the log and this site are in one repository, [mfahampshire/mfahampshire](https://github.com/mfahampshire/mfahampshire). The text at the top of the README comes from the same Markdown files as this site. When I push a change to them, a workflow writes the README again, so each text has one source. Every two days, another workflow checks that text. It keeps an issue open while a link fails, a claim is no longer true, or a public repository of mine has new pushes and the text does not mention it.
+The GitHub profile README, the log and this site are in one repository, [mfahampshire/mfahampshire](https://github.com/mfahampshire/mfahampshire). The text at the top of the README comes from the same Markdown files as this site. When I push a change to them, a workflow writes the README again, so each text has one source. Three times a week, another workflow checks that text. It keeps an issue open while a link fails, a claim is no longer true, or a public repository of mine has new pushes and the text does not mention it.
 
 ## The background
 

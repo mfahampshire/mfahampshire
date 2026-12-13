@@ -4,7 +4,8 @@ name: Freshness check
 # no longer true, and links that fail. It keeps one issue open while there is something to fix.
 on:
   schedule:
-    - cron: "0 7 */2 * *"
+    # Monday, Wednesday and Friday. "*/2" in the day field would also run on the 31st and the 1st.
+    - cron: "0 7 * * 1,3,5"
   workflow_dispatch:
 
 permissions:
