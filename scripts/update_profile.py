@@ -14,8 +14,6 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
-import anthropic
-
 AUTHOR = "mfahampshire"
 # The PR search covers every public repository. This one is left out, because the bot commits to it.
 PROFILE_REPO = f"{AUTHOR}/{AUTHOR}"
@@ -323,16 +321,21 @@ def freshness() -> None:
     if "--dry-run" in sys.argv:
         return
     issues = json.loads(gh("issue", "list", "--repo", PROFILE_REPO, "--state", "open",
-                           "--search", f'in:title "{FRESHNESS_TITLE}"', "--json", "number,title"))
-    open_issue = next((i["number"] for i in issues if i["title"] == FRESHNESS_TITLE), None)
+                           "--search", f'in:title "{FRESHNESS_TITLE}"', "--json", "number,title,body"))
+    open_issue = next((i for i in issues if i["title"] == FRESHNESS_TITLE), None)
     if report:
+        # The first paragraph holds the date. The report follows it, and has no date in it.
         body = f"Last run: {date.today().isoformat()}. Fix the copy in `site/src/copy/`, and the next run updates or closes this issue.\n\n{report}"
-        if open_issue:
-            gh("issue", "edit", str(open_issue), "--repo", PROFILE_REPO, "--body", body)
-        else:
+        if not open_issue:
             gh("issue", "create", "--repo", PROFILE_REPO, "--title", FRESHNESS_TITLE, "--body", body)
+            return
+        number = str(open_issue["number"])
+        gh("issue", "edit", number, "--repo", PROFILE_REPO, "--body", body)
+        # An edit sends no notification, so a changed report also gets a comment.
+        if open_issue["body"].split("\n\n", 1)[-1] != report:
+            gh("issue", "comment", number, "--repo", PROFILE_REPO, "--body", f"The report changed:\n\n{report}")
     elif open_issue:
-        gh("issue", "close", str(open_issue), "--repo", PROFILE_REPO, "--comment", "The latest run found nothing to fix.")
+        gh("issue", "close", str(open_issue["number"]), "--repo", PROFILE_REPO, "--comment", "The latest run found nothing to fix.")
 
 
 def validate(output: dict, merged_links: set[str], upcoming_links: set[str], new_links: set[str],
@@ -398,7 +401,7 @@ def build_messages(overview: str, recent_history: str, new_prs: list[dict],
     return [{"role": "user", "content": json.dumps(payload, indent=1)}], payload
 
 
-def call_model(client: anthropic.Anthropic, messages: list) -> tuple[dict, list]:
+def call_model(client: "anthropic.Anthropic", messages: list) -> tuple[dict, list]:
     response = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,
@@ -473,6 +476,8 @@ def main() -> None:
         print(json.dumps(payload, indent=1))
         return
 
+    # Imported here, so that the render and freshness modes run without the package.
+    import anthropic
     client = anthropic.Anthropic()
     repos = {pr["repo"] for pr in prs}
     merged_links = {pr["url"] for pr in prs} | {f"https://github.com/{repo}" for repo in repos}

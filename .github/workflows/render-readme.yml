@@ -23,7 +23,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r scripts/requirements.txt
       - run: python scripts/update_profile.py --render
       - name: Commit the README if it changed
         run: |
