@@ -1,0 +1,27 @@
+name: Freshness check
+
+# Checks the hand-written copy in site/src/copy/: new public repos it does not mention, claims that are
+# no longer true, and links that fail. It keeps one issue open while there is something to fix.
+on:
+  schedule:
+    - cron: "0 7 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: freshness
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/update_profile.py --freshness

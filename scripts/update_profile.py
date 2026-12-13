@@ -42,6 +42,9 @@ COPY = ROOT / "site" / "src" / "copy"
 SITE_URL = "https://mfahampshire.pages.dev"
 INCLUDE_RE = re.compile(r"^<!-- include: (\S+) -->$", re.M)
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.S)
+# Links in the copy: Markdown links in the text, and href values in the front matter.
+COPY_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)|^\s*href: (https?://\S+)", re.M)
+FRESHNESS_TITLE = "Freshness check"
 HISTORY = ROOT / "HISTORY.md"
 AGENT_START = "<!-- agent:start -->"
 AGENT_END = "<!-- agent:end -->"
@@ -124,22 +127,28 @@ def claim_holds(kind: str, argument: str) -> bool:
     sys.exit(f"unknown claim kind: {kind}")
 
 
-def stale_claims(text: str, holds=claim_holds) -> list[str]:
+def stale_claims(text: str, name: str = "README.md", holds=claim_holds) -> list[str]:
     stale = []
     for number, line in enumerate(text.splitlines(), start=1):
         for kind, argument in CLAIM_RE.findall(line):
             if not holds(kind, argument):
-                stale.append(f"README.md:{number}: no longer true: {kind} {argument}\n  {CLAIM_RE.sub('', line).strip()[:200]}")
+                stale.append(f"{name}:{number}: no longer true: {kind} {argument}\n  {CLAIM_RE.sub('', line).strip()[:200]}")
     return stale
 
 
+def copy_files() -> list[Path]:
+    return sorted(COPY.rglob("*.md"))
+
+
+def copy_claims() -> list[str]:
+    return [line for path in copy_files() for line in stale_claims(path.read_text(), str(path.relative_to(ROOT)))]
+
+
 def check_claims() -> None:
-    before, _ = split_agent_block(README.read_text())
-    claims = CLAIM_RE.findall(before)
-    stale = stale_claims(before)
+    stale = copy_claims()
     if stale:
         sys.exit("\n".join(stale))
-    print(f"{len(claims)} hand-written claims checked, all still true.")
+    print(f"{sum(len(CLAIM_RE.findall(p.read_text())) for p in copy_files())} hand-written claims checked, all still true.")
 
 
 def clean_body(body: str, chars: int = 1500) -> str:
@@ -251,6 +260,81 @@ def link_live(url: str) -> bool:
             return response.status == 200 and response.url.rstrip("/") == url.rstrip("/")
     except urllib.error.URLError:
         return False
+
+
+# npmjs.com refuses scripts (403), so npm links are checked against the registry instead.
+NPM_LINKS = [(re.compile(r"^https://www\.npmjs\.com/package/(.+)$"), "https://registry.npmjs.org/{}"),
+             (re.compile(r"^https://www\.npmjs\.com/org/([^/]+)$"), "https://registry.npmjs.org/-/org/{}/package")]
+
+
+def link_ok(url: str) -> bool:
+    """A looser check than link_live, for hand-written links: redirects are fine, an error status is not."""
+    for pattern, registry in NPM_LINKS:
+        if match := pattern.match(url):
+            url = registry.format(match.group(1))
+    # crates.io answers 404 to a request that does not ask for HTML.
+    headers = {"User-Agent": "Mozilla/5.0 (profile freshness check)", "Accept": "text/html,*/*"}
+    for method in ("HEAD", "GET"):
+        request = urllib.request.Request(url, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                return response.status < 400
+        except urllib.error.HTTPError as error:
+            # Some sites refuse HEAD, so try GET before giving up.
+            if method == "HEAD" and error.code in (403, 405):
+                continue
+            return False
+        except (urllib.error.URLError, TimeoutError):
+            return False
+    return False
+
+
+def last_copy_edit() -> str:
+    commits = json.loads(gh("api", f"repos/{PROFILE_REPO}/commits?path=site/src/copy&per_page=1"))
+    return commits[0]["commit"]["committer"]["date"]
+
+
+def unmentioned_repos(copy_text: str, since: str) -> list[str]:
+    """My public repos, not forks, that had a push after the last copy edit and that the copy does not link."""
+    repos = json.loads(gh("api", f"users/{AUTHOR}/repos?type=owner&per_page=100"))
+    return [f"`{r['full_name']}` (last push {r['pushed_at'][:10]})" for r in repos
+            if not (r["fork"] or r["private"] or r["archived"]) and r["full_name"] != PROFILE_REPO
+            and r["pushed_at"] > since and f"github.com/{r['full_name']}".lower() not in copy_text.lower()]
+
+
+def freshness_report(check=link_ok) -> str:
+    texts = {str(path.relative_to(ROOT)): path.read_text() for path in copy_files()}
+    sections = []
+    repos = unmentioned_repos("\n".join(texts.values()), last_copy_edit())
+    if repos:
+        sections.append("## Public repos the copy does not mention\n\n" + "\n".join(f"- {r}" for r in repos))
+    claims = copy_claims()
+    if claims:
+        sections.append("## Claims that are no longer true\n\n" + "\n".join(f"- {c}" for c in claims))
+    links = {url for text in texts.values() for match in COPY_URL_RE.findall(text) for url in match if url}
+    dead = [f"- {url} ({', '.join(name for name, text in texts.items() if url in text)})"
+            for url in sorted(links) if not check(url)]
+    if dead:
+        sections.append("## Links that fail\n\n" + "\n".join(dead))
+    return "\n\n".join(sections)
+
+
+def freshness() -> None:
+    report = freshness_report()
+    print(report or "Nothing to fix.")
+    if "--dry-run" in sys.argv:
+        return
+    issues = json.loads(gh("issue", "list", "--repo", PROFILE_REPO, "--state", "open",
+                           "--search", f'in:title "{FRESHNESS_TITLE}"', "--json", "number,title"))
+    open_issue = next((i["number"] for i in issues if i["title"] == FRESHNESS_TITLE), None)
+    if report:
+        body = f"Last run: {date.today().isoformat()}. Fix the copy in `site/src/copy/`, and the next run updates or closes this issue.\n\n{report}"
+        if open_issue:
+            gh("issue", "edit", str(open_issue), "--repo", PROFILE_REPO, "--body", body)
+        else:
+            gh("issue", "create", "--repo", PROFILE_REPO, "--title", FRESHNESS_TITLE, "--body", body)
+    elif open_issue:
+        gh("issue", "close", str(open_issue), "--repo", PROFILE_REPO, "--comment", "The latest run found nothing to fix.")
 
 
 def validate(output: dict, merged_links: set[str], upcoming_links: set[str], new_links: set[str],
@@ -455,6 +539,8 @@ def self_check() -> None:
     marked = "a\n- Draft <!-- still-true: pr-open nym#1 -->\n- Planned <!-- still-true: change-absent x -->\n"
     assert stale_claims(marked, holds=lambda kind, argument: True) == []
     assert stale_claims(marked, holds=lambda kind, argument: kind != "pr-open") == ["README.md:2: no longer true: pr-open nym#1\n  - Draft"]
+    texts = "[a](https://a.org/) and [b](https://b.org/x)\n  - label: X\n    href: https://c.org\nmailto:x@y.z"
+    assert {u for m in COPY_URL_RE.findall(texts) for u in m if u} == {"https://a.org/", "https://b.org/x", "https://c.org"}
     copy = {"home.md": "---\nheading: h\n---\n\nSee [work](/work/) and [x](https://x.org/).\n", "t.md": "| a |\n"}
     rendered = render_template("top\n\n<!-- include: home.md -->\n\n<!-- include: t.md -->\n", copy.__getitem__)
     assert rendered == f"top\n\nSee [work]({SITE_URL}/work/) and [x](https://x.org/).\n\n| a |\n\n", rendered
@@ -468,5 +554,7 @@ if __name__ == "__main__":
         check_claims()
     elif "--render" in sys.argv:
         render_readme()
+    elif "--freshness" in sys.argv:
+        freshness()
     else:
         main()
