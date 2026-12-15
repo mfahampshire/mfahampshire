@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from January to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-12-09T16:26:51Z -->
+<!-- cursor: 2026-12-14T18:22:00Z -->
 <!-- entries:start -->
+
+## 2026-12-15: OpenSpec requirements numbered and pushed as records
+
+Each requirement in the nym OpenSpec specs now has a numbered id ([nym#7523](https://github.com/nymtech/nym/pull/7523)). Requirement titles start with `NYM-REQ-NNNNN`. `openspec/scripts/check_ids.py` checks and assigns the numbers, and CI runs the check. `openspec/README.md` explains how to add, reword, split and remove a requirement. The snippet push writes requirement records to `records/nym/openspec.jsonl`, and `prose.jsonl` no longer holds them. The push uses the `@nymproject/retrieval-indexer/openspec` export, released in retrieval-indexer v0.7.0 ([retrieval-indexer#16](https://github.com/nymtech/retrieval-indexer/pull/16)). The export builds one record for each requirement block. It stops on a missing or duplicate number and writes nothing on an error. The `retrieval-openspec` CLI has `push` and `check` commands. On the nym specs it built 599 requirements with 0 errors.
+
+mix-fetch 3.1.2 and mix-dns, mix-tunnel and mix-websocket 0.3.7 were published ([nym#7520](https://github.com/nymtech/nym/pull/7520)), and the docs show these versions. A new reference page defines the Routing Report, which shows that an app's traffic used the mixnet ([nym#7514](https://github.com/nymtech/nym/pull/7514)). It lists four parts: outbound flows, source IP, bypass check and latency, each with a browser method and a Node.js method. The Node.js bypass check reads the `net.client.socket` diagnostics channel, and a table lists its limits. The Rust importing page documents the `tls-ring` and `tls-aws-lc-rs` features of nym-sdk ([nym#7466](https://github.com/nymtech/nym/pull/7466)). A new TLS crypto provider section states that the `credentials` feature brings ring back. The `default-features = false` example now adds `tls-ring`.
+
 
 ## 2026-12-09: mix-fetch 3.1.1 published, nym-ts shard checked
 
