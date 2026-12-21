@@ -4,8 +4,15 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from January to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-12-14T18:22:00Z -->
+<!-- cursor: 2026-12-21T07:07:09Z -->
 <!-- entries:start -->
+
+## 2026-12-21: Specifications pushed to codex on merge
+
+retrieval-indexer v0.8.0 adds `retrieval-openspec publish` ([retrieval-indexer#17](https://github.com/nymtech/retrieval-indexer/pull/17)). The command pushes a producer's commit to a `push/<repo>/<commit>` branch on codex and waits for the `archive` and `owned-paths` checks. It then fast-forwards codex `main` with no force. It stops with no push when the repository owns no public path, the manifest is malformed, or the commit on codex is not an ancestor of the new one. If `main` has moved, it cherry-picks onto the new `main` and checks again, up to 3 tries. v0.9.0 adds the codex taxonomy check and the `docs/specs` push ([retrieval-indexer#18](https://github.com/nymtech/retrieval-indexer/pull/18)). In v0.9.1, `publish` waits for the codex jobs through the Actions API, because a fine-grained token cannot read check runs ([retrieval-indexer#19](https://github.com/nymtech/retrieval-indexer/pull/19)). `CODEX_PUSH_TOKEN` needs Contents read and write and Actions read, on codex only.
+
+Each merge to `develop` in nym now pushes snippets, OpenSpec specifications, requirement records and the `docs/specs/` tree to codex in one commit ([nym#7532](https://github.com/nymtech/nym/pull/7532)). The tree has 30 leaf sections, and 29 of them are stubs. The `overview` spec moved to `docs/specs/intent/overview/node-status.md`, and `NYM-REQ-00467` is retired. nym-vpn-client has the OpenSpec tooling: id, name and index checks, the `ci-openspec.yml` workflow, numbering rules, and `openspec/ids.lock.json` for 499 requirements ([nym-vpn-client#7496](https://github.com/nymtech/nym-vpn-client/pull/7496)). The same pull request adds the `core-secure-dns` and `core-nym-favorites` specifications. The `cd-codex-push.yml` workflow pushes them to codex when a merge to `develop` changes the specifications ([nym-vpn-client#7552](https://github.com/nymtech/nym-vpn-client/pull/7552)).
+
 
 ## 2026-12-15: OpenSpec requirements numbered and pushed as records
 
