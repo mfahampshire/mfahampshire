@@ -4,8 +4,13 @@ Newest entry first. Each entry records the pull requests I merged into public `n
 
 The entries from January to November 2026 are a seed that I checked by hand, one entry per month. From December 2026 a weekly workflow ([`scripts/update_profile.py`](scripts/update_profile.py)) adds an entry when new pull requests merge. An agent writes those entries, and the script checks each link and each new pull request before it writes the file. An entry here links merged pull requests only. The "Upcoming" list in the README has its own rule: it lists only work that has a public record, an open pull request in a public `nymtech` repository or an open OpenSpec change on the default branch of one, and the script rejects any other link there.
 
-<!-- cursor: 2026-12-21T07:07:09Z -->
+<!-- cursor: 2026-12-22T13:00:37Z -->
 <!-- entries:start -->
+
+## 2026-12-28: Retrieval store writes follow NymVPN releases
+
+In nym-vpn-client, `cd-retrieval-store` now runs after `release-all-platforms` publishes a release ([nym-vpn-client#7563](https://github.com/nymtech/nym-vpn-client/pull/7563)). The workflow writes the code and docs shards of the newest release to the retrieval store that the Nym docs MCP route searches. Its `release: published` trigger never started a run, because `release-all-platforms` publishes with `GITHUB_TOKEN`, and GitHub starts no workflow from that event. The store held 2026.17.0 while 2026.18.0 and 2026.18.1 were out. The new `workflow_run` trigger counts a `release-all-platforms` run that came from `workflow_dispatch`. A `check` job finds the tag and allows a write when the newest release was published after the run attempt started. Draft releases, pre-releases and reruns write nothing. The `write` job holds the `retrieval-store` concurrency slot, so a run that writes nothing cannot replace a write.
+
 
 ## 2026-12-21: Specifications pushed to codex on merge
 
